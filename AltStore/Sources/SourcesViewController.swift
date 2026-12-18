@@ -1785,7 +1785,7 @@ private final class GuidesHeroHeaderView: UIView {
         underlineView.translatesAutoresizingMaskIntoConstraints = false
 
         countBadgeButton.translatesAutoresizingMaskIntoConstraints = false
-        countBadgeButton.setTitle(  最新 ▲  ", for: .normal)
+        countBadgeButton.setTitle("  最新 ▲  ", for: .normal)
         countBadgeButton.setTitleColor(SourcesCSSTheme.white, for: .normal)
         countBadgeButton.titleLabel?.font = UIFont.systemFont(ofSize: 11.5, weight: .heavy)
         countBadgeButton.layer.cornerRadius = 11
@@ -1856,7 +1856,7 @@ private final class GuidesHeroHeaderView: UIView {
 
     func updateCount(_ count: Int) {
         if count > 0 {
-            countBadgeButton.setTitle(  \(count) 篇  ", for: .normal)
+            countBadgeButton.setTitle("  \(count) 篇  ", for: .normal)
             countBadgeButton.isHidden = false
             setNeedsLayout()
             layoutIfNeeded()
@@ -2216,7 +2216,7 @@ private final class GuideStyledImageView: UIView {
         errorLabel.isHidden = true
 
         retryButton.translatesAutoresizingMaskIntoConstraints = false
-        retryButton.setTitle(  重新加载图片  ", for: .normal)
+        retryButton.setTitle("  重新加载图片  ", for: .normal)
         retryButton.setTitleColor(SourcesCSSTheme.white, for: .normal)
         retryButton.titleLabel?.font = UIFont.systemFont(ofSize: 12.5, weight: .bold)
         retryButton.backgroundColor = SourcesCSSTheme.blue
@@ -2964,7 +2964,7 @@ private final class GuideArticleDetailViewController: UIViewController {
 
         let badgePill = UILabel()
         badgePill.translatesAutoresizingMaskIntoConstraints = false
-        badgePill.text =   ✦ 主题 #\(article.orderNumber)  "
+        badgePill.text = "  ✦ 主题 #\(article.orderNumber)  "
         badgePill.font = UIFont.systemFont(ofSize: 11.5, weight: .heavy)
         badgePill.textColor = SourcesCSSTheme.heroBlue
         badgePill.backgroundColor = SourcesCSSTheme.heroPillBg
@@ -3242,7 +3242,7 @@ private final class GuideArticleDetailViewController: UIViewController {
 
         let config = UIImage.SymbolConfiguration(pointSize: 14, weight: .bold)
         btn.setImage(UIImage(systemName: "chevron.left", withConfiguration: config), for: .normal)
-        btn.setTitle(  返回  ", for: .normal)
+        btn.setTitle("  返回  ", for: .normal)
         btn.titleLabel?.font = UIFont.systemFont(ofSize: 14, weight: .bold)
         btn.tintColor = SourcesCSSTheme.blue
         btn.setTitleColor(SourcesCSSTheme.blue, for: .normal)
@@ -3477,7 +3477,7 @@ private extension SourcesViewController {
         stateSubtitleLabel.numberOfLines = 0
 
         stateRetryButton.translatesAutoresizingMaskIntoConstraints = false
-        stateRetryButton.setTitle(  重新加载指南  ", for: .normal)
+        stateRetryButton.setTitle("  重新加载指南  ", for: .normal)
         stateRetryButton.setTitleColor(SourcesCSSTheme.white, for: .normal)
         stateRetryButton.titleLabel?.font = UIFont.systemFont(ofSize: 14, weight: .bold)
         stateRetryButton.backgroundColor = SourcesCSSTheme.blue
