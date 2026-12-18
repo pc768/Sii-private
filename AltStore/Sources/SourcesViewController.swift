@@ -631,7 +631,7 @@ private struct OverviewIPhone14VerticalVideoFrameView: SwiftUI.View {
                     HStack(spacing: 6) {
                         SwiftUI.Image(systemName: "hand.tap.fill")
                             .font(.system(size: 13, weight: .bold))
-                        SwiftUI.Text("Chạm để phát video hướng dẫn")
+                        SwiftUI.Text("点击播放指南视频")
                             .font(.system(size: 13.5, weight: .bold))
                     }
                     .foregroundColor(.white)
@@ -1124,12 +1124,163 @@ private struct GuideArticle: Hashable {
                 }
             }
         }
-        return "• Nhấn để xem chi tiết hướng dẫn đầy đủ và hình ảnh minh họa..."
+        return "• 点击查看完整指南详情和配图..."
     }
 }
 
 private enum GuideParser {
     static let githubGuideURL = "https://github.com/Nguyenhuyhoan/Config/blob/main/huongdan.txt"
+
+    // 内置中文指南（huongdanZh.txt，base64 内嵌，不再联网拉取越南语原文）
+    static var embeddedChineseGuideText: String {
+        let chunks = [
+        "CjRUVFQ6IFNpZGVTdG9yZeKAnFZQTiDnm7Lop4bigJ3pl67popjvvIjmnKrmo4DmtYvliLAgVlBO77yJCgrkvaDov5novrnk",
+        "uIDliIfnnIvotbfmnaXpg73orr7nva7mraPnoa7vvIhWUE4g5piv57u/6ImyL+W3sui/nuaOpeOAgemFjeWvueaWh+S7tuac",
+        "ieaViOOAgeiuvuWkh+W3suato+ehrumFjeWvueOAgeayoeacieezu+e7n+mUmeivr++8ieOAguS9huaYr+aJk+W8gCBTaWRl",
+        "U3RvcmUg5a6J6KOFIElQQSDmiJbliLfmlrDlhajpg6jlupTnlKjml7bvvIzljbTmiqXplJnvvJrigJxWUE4g5pyq6L+e5o6l",
+        "5oiW5om+5LiN5YiwIDEyNy4wLjAuMSDpmqfpgZPjgILigJ0KCuagueacrOWOn+WboO+8mui/meaYryBpT1Mg5Lil5qC855qE",
+        "572R57uc5a6J5YWo5ZKM5YaF5a2Y566h55CG5py65Yi25a+86Ie055qE44CC5pyJ5pe25Y2z5L2/IExvY2FsRGV2VlBOIOaY",
+        "vuekuuW3suWQr+eUqO+8iOe7v+iJsu+8ie+8jGlPUyDkuZ/lt7Lnu4/lnKjlkI7lj7DmgoTmgoTmnYDmjonkuoblhoXpg6jl",
+        "m57njq/igJzpmqfpgZPigJ3vvIzmiJbogIUgU2lkZVN0b3JlIOi/m+eoi+WNoeS9j++8jOaXoOazleivhuWIq+i/meS4quiZ",
+        "muaLn+e9kee7nOOAggoK5L+u5aSN5pa55rOV77yaCgoJMS4J6YeN5ZCv6K6+5aSH77yM5oiW6ICF5oqK5byA5Y+R6ICF5qih",
+        "5byP5YWz5o6J5YaN5omT5byA77yI5rOo5oSP77ya5YiH5o2i5byA5Y+R6ICF5qih5byP5Lmf6ZyA6KaB6YeN5ZCv6K6+5aSH",
+        "77yJ44CCCgnigKIJ5Li65LuA5LmI5pyJ5pWI77ya6YeN5ZCv6K6+5aSH5oiW5YiH5o2i5byA5Y+R6ICF5qih5byP5Lya5by6",
+        "5Yi2IGlPUyDph43lkK8gbG9ja2Rvd25kIOWSjCB1c2JtdXhk77yM6L+Z5piv6LSf6LSj5LiO6YWN5a+55paH5Lu25ZKM5bey",
+        "6YWN5a+56K6+5aSH6YCa5L+h55qE5Lik5Liq5qC45b+D57O757uf5pyN5Yqh44CC5pyJ5pe26L+Z5Lqb5pyN5Yqh5Lya5Y2h",
+        "5q2777yM5a+86Ie05Y2z5L2/IFZQTiDmraPlnKjov5DooYzvvIxpT1Mg5Lmf5ouS57udIFNpZGVTdG9yZSDnmoTov57mjqXj",
+        "gIIKCTIuCemHjeaWsOeUn+aIkOmFjeWvueaWh+S7tu+8muWmguaenOS4iumdoueahOaWueazleayoeeUqO+8jOS9oOeahOmF",
+        "jeWvueaWh+S7tuWPr+iDveWcqOacgOi/keeahCBpT1Mg5pu05paw5ZCO6L275b6u5o2f5Z2P44CC5oqK6K6+5aSH5o+S5Yiw",
+        "55S16ISR5LiK77yM55SoIGppdHRlcmJ1Z3BhaXIg55Sf5oiQ5LiA5Lu95paw55qE6YWN5a+55paH5Lu277yM5YaN5a+85YWl",
+        "5ZueIFNpZGVTdG9yZeOAggoKNVRUVDog5pyA5paw55m75b2V5L+u5aSNIC0gMTEg5pyIIDIyIOaXpe+8iEFwcGxlIOmUmeiv",
+        "ryA1MDPvvIkKCuebruWJjSBBcHBsZSDmraPlnKjlpKflipvmiavmj4/lubblsIHplIHoh6rnp7DkuLrigJxtYWNPU+KAneea",
+        "hOaooeaLn+acjeWKoeWZqO+8iOi/memAmuW4uOS8muinpuWPkSBIVFRQIDUwMyDplJnor6/vvIzlr7zoh7TkvaDml6Dms5Xl",
+        "nKggU2lkZVN0b3JlIOWSjCBTaWRlSW5zdGFsbGVyIOeZu+W9lSBBcHBsZSBJRO+8ieOAguS4uuS6hue7lei/h+i/meS4gOaz",
+        "ouWwgemUge+8jOekvuWMuuaWsOWinuS6huS8quijheaIkOaXp+eJiOKAnE1hYyBPUyBY4oCd6Lqr5Lu955qE5pyN5Yqh5Zmo",
+        "6YWN572u44CCCgrnrKzkuIDpg6jliIbvvJrlrprliLbniYggU2lkZVN0b3Jl77yI6LaK5Y2X6K+t55WM6Z2i77yJCgrvvIjm",
+        "s6jvvJroj5zljZXlkI3lhYjnv7vor5Hor7TmmI7vvIzlkI7pnaLpmYTotorljZfor63ljp/mlofvvIkKCgnigKIJ56ysIDEg",
+        "5q2l77ya5omT5byAIEPDoGkgxJHhurd077yI6K6+572u77yJ5qCH562+IOKGkiDpgInmi6kgTcOheSBjaOG7pyBBbmlzZXR0",
+        "Ze+8iEFuaXNldHRlIOacjeWKoeWZqO+8ieKGkiDlhbPpl60gVXNlIE9uLURldmljZSBBbmlzZXR0Ze+8iOWmguW3suW8gOWQ",
+        "r++8ieKGkiDlnKjkuIvpnaLnmoTmnI3liqHlmajliJfooajpgInmi6kgTGlsbCBx77yIYW5pc2V0dGUubGlsbHEubWXvvInm",
+        "iJYgU2lkZVN0b3JlIChOZXcpIOKGkiDngrkgWG9uZ++8iOWujOaIkO+8ieOAggoJ4oCiCeesrCAyIOatpe+8mui/lOWbniBD",
+        "w6BpIMSR4bq3dO+8iOiuvue9ru+8ieKGkiDov5vlhaUgVMO5eSBjaOG7iW5oIGdpYW8gZGnhu4duICYgbmfGsOG7nWkgZMO5",
+        "bmfvvIjnlYzpnaLkuI7nlKjmiLfoh6rlrprkuYnvvInihpIg6YCJ5oupIEPhuqV1IGjDrG5oIG3DoXkga2jDoWNoIEFuaXNl",
+        "dHRl77yIQW5pc2V0dGUg5a6i5oi356uv6YWN572u77yJ44CCCgnigKIJ56ysIDMg5q2l77ya5LiL5ruR5YiwIMSQ4buSTkcg",
+        "QuG7mCBU4buqIE3DgVkgQ0jhu6YgQU5JU0VUVEXvvIjlkIzmraXmnI3liqHlmajmoIflpLTvvInihpIg54K5IFThuqNpIHbh",
+        "u4HvvIjojrflj5bvvInihpIg562J5Y+C5pWw5qGG5bGV5byA5ZCO77yM54K5IMOBcCBE4bulbmcgVsOgbyBD4bqldSBIw6xu",
+        "aCBIaeG7h24gVOG6oWnvvIjovb3lhaXlvZPliY3opobnm5bphY3nva7vvInihpIg56iN5b6u5LiK5ruR77yM54K5IEzGsHUg",
+        "Q+G6pXUgSMOsbmggVMO5eSBDaOG7iW5o77yI5L+d5a2Y6Ieq5a6a5LmJ6YWN572u77yJ44CCCgnigKIJ56ysIDQg5q2l77ya",
+        "54K55bem5LiK6KeSIFF1YXkgbOG6oWnvvIjov5Tlm57vvInlm57liLDnlKjmiLfoh6rlrprkuYkg4oaSIOeCuSDEkOG6t3Qg",
+        "bOG6oWkgZOG7ryBsaeG7h3UgYWRpLnBi77yI6YeN572uIGFkaS5wYu+8jOeyieiJsuaWh+Wtl++8ieKGkiDpgInmi6kgxJDh",
+        "urd0IGzhuqFpICYgxJDEg25nIHh14bqldO+8iOmHjee9ruW5tumAgOWHuueZu+W9le+8ieOAggoJ4oCiCeesrCA1IOatpe+8",
+        "muWFiOaJk+W8gCBMb2NhbERldlZQTiDihpIg6L+U5Zue5Li7IEPDoGkgxJHhurd077yI6K6+572u77yJ6aG16Z2iIOKGkiDn",
+        "grkgxJDEg25nIG5o4bqtcCBi4bqxbmcgSUQgQXBwbGXvvIjnlKggQXBwbGUgSUQg55m75b2V77yJ6YeN5paw55m75b2V6LSm",
+        "5Y+344CCCgnigKIJ56ysIDYg5q2l77ya55m75b2V5ZCO5Lya6Ieq5Yqo5by55Ye65Lik5Liq56qX5Y+j77yM5pKk6ZSA5pen",
+        "6K+B5Lmm5bm255Sf5oiQ5paw6K+B5LmmIOKGkiDngrkgVGh1IGjhu5NpIGNo4bupbmcgY2jhu4nvvIjmkqTplIDor4Hkuabv",
+        "vIznuqLoibLmloflrZfvvInvvIzlubbnq4vljbPlnKjnrKzkuozkuKrlvLnnqpfnoa7orqTjgILns7vnu5/kvJroh6rliqjm",
+        "kqTplIDml6for4HkuabjgIHnrb7lj5HmlrDor4HkuabvvIzlubbkuLrkvaDph43mlrDnrb7lkI0gTEMrU1MvU2lkZVN0b3Jl",
+        "44CC77yI5aaC5p6c5LiN5bCP5b+D54K55LqG5Y+W5raI77yM6ZyA6KaB5Y676K6+572u6YeM55qE6K+B5Lmm566h55CG5omL",
+        "5Yqo5pKk6ZSA5bm25paw5bu644CC77yJCgnigKIJ56ysIDcg5q2l77ya5YiH5o2i5YiwIOG7qG5nIGThu6VuZ++8iOaIkeea",
+        "hOW6lOeUqO+8ieagh+etviDihpIg6ZW/5oyJ5YiX6KGo6YeM55qE5q+P5Liq5bqU55SoIOKGkiDpgJDkuKrpgInmi6kgS8O9",
+        "IGzhuqFpIGNo4bupbmcgY2jhu4nvvIjph43mlrDnrb7lkI3vvInvvIzorqnmiYDmnInlupTnlKjmgaLlpI3mraPluLjjgIIK",
+        "CuesrOS6jOmDqOWIhu+8muWOn+eJiCBTaWRlU3RvcmXvvIjoi7HmlofnlYzpnaLvvIkKCgnigKIJ56ysIDEg5q2l77ya5omT",
+        "5byAIFNldHRpbmdz77yI6K6+572u77yJ5qCH562+IOKGkiDpgInmi6kgQW5pc2V0dGUgU2VydmVyc++8iEFuaXNldHRlIOac",
+        "jeWKoeWZqO+8ieKGkiDlhbPpl60gVXNlIE9uLURldmljZSBBbmlzZXR0ZSDihpIg5Zyo5YiX6KGo6YCJ5oupIExpbGwgce+8",
+        "iGFuaXNldHRlLmxpbGxxLm1l77yJ5oiWIFNpZGVTdG9yZSAoTmV3KeOAggoJ4oCiCeesrCAyIOatpe+8mui/lOWbniBTZXR0",
+        "aW5nc++8iOiuvue9ru+8ieKGkiDkuIvmu5HliLAgVXNlciBDdXN0b21pemF0aW9uc++8iOeUqOaIt+iHquWumuS5ie+8ieKG",
+        "kiDpgInmi6kgQW5pc2V0dGUgQ2xpZW50IENvbmZpZ3VyYXRpb27vvIhBbmlzZXR0ZSDlrqLmiLfnq6/phY3nva7vvInjgIIK",
+        "CeKAognnrKwgMyDmraXvvJrkuIvmu5HliLAgU3luYyBTZXJ2ZXIgSGVhZGVyc++8iOWQjOatpeacjeWKoeWZqOagh+WktO+8",
+        "ieKGkiDngrkgRmV0Y2jvvIjojrflj5bvvInihpIg54K5IExvYWQgaW50byBDdXJyZW50IE92ZXJyaWRlc++8iOi9veWFpeW9",
+        "k+WJjeimhueblumFjee9ru+8ieKGkiDlho3ngrkgU2F2ZSBDdXN0b21pemF0aW9uc++8iOS/neWtmOiHquWumuS5iemFjee9",
+        "ru+8ieOAggoJ4oCiCeesrCA0IOatpe+8mui/lOWbniBVc2VyIEN1c3RvbWl6YXRpb25z77yI55So5oi36Ieq5a6a5LmJ77yJ",
+        "4oaSIOeCuSBSZXNldCBhZGkucGLvvIjph43nva4gYWRpLnBi77yJ4oaSIOehruiupCBSZXNldCAmIFNpZ24gT3V077yI6YeN",
+        "572u5bm26YCA5Ye655m75b2V77yJ44CCCgnigKIJ56ysIDUg5q2l77ya5YWI5omT5byAIExvY2FsRGV2VlBOIOKGkiDov5Tl",
+        "m57kuLsgU2V0dGluZ3PvvIjorr7nva7vvInpobXpnaIg4oaSIOeCuSBTaWduIGluIHdpdGggQXBwbGUgSUTvvIjnlKggQXBw",
+        "bGUgSUQg55m75b2V77yJ6YeN5paw55m75b2V44CCCgnigKIJ56ysIDYg5q2l77ya55m75b2V5ZCO5Lya6Ieq5Yqo5by55Ye6",
+        "5Lik5Liq56qX5Y+j77yI4oCc5bey5pyJ5byA5Y+R6K+B5Lmm4oCd5ZKM5Yib5bu66K+B5Lmm77yJ4oaSIOeCuSBSZXZva2Ug",
+        "Q2VydGlmaWNhdGXvvIjmkqTplIDor4HkuabvvInlubbnq4vljbPnoa7orqTjgILns7vnu5/kvJroh6rliqjmkqTplIDml6fo",
+        "r4HkuabjgIHnrb7lj5HmlrDor4HkuabvvIzlubbph43mlrDnrb7lkI0gTEMrU1MvU2lkZVN0b3Jl44CCCgnigKIJ56ysIDcg",
+        "5q2l77ya5Y67IE15IEFwcHPvvIjmiJHnmoTlupTnlKjvvInmoIfnrb4g4oaSIOmVv+aMieavj+S4quW6lOeUqCDihpIg6YCQ",
+        "5Liq6YCJ5oupIFJlc2lnbu+8iOmHjeaWsOetvuWQje+8ieWujOaIkOOAggoK56ys5LiJ6YOo5YiG77yaU2lkZUluc3RhbGxl",
+        "ciDnlKjmiLcKCuW/hemhu+aKiiBTaWRlSW5zdGFsbGVyIOabtOaWsOWIsOacgOaWsOeJiOOAgui/meS4queJiOacrOW3sue7",
+        "j+aKiiBhbmlzZXR0ZS5saWxscS5tZSDorr7kuLrpu5jorqTmnI3liqHlmajvvIzlubboh6rliqjkvKroo4UgTWFjIE9TIFgg",
+        "MTAuMTUuN++8jOiuqeS9oOWPr+S7pemhuuWIqemHjeaWsOeZu+W9lSBBcHBsZSBJRO+8jOS4jeS8muiiqyBBcHBsZSDlsIHp",
+        "lIHjgIIKCjhUVFQ6IOWwj+mXrumimOS/ruWkjeabtOaWsCAtIDExIOaciCAyOSDml6UKCuiKseS6hiAyIOWkqeS/ruaOieWH",
+        "oOS5juaJgOacieWJqeS9meWwj+mXrumimOOAguW6lOeUqOeOsOWcqOavlOS7peWJjeabtOa1geeVheOAgeabtOi9u+mHj+OA",
+        "ggoK5LiL6Z2i5pivIEFJIOeUn+aIkOeahOaVtOS9k+ivhOS7t++8mgoKCeKAnOaVtOS9k+ivhOS7twoKCei/meS4jeWPquaY",
+        "r+eugOWNleeahOi2iuWNl+ivree/u+ivke+8jOiAjOaYr+WvuSBTaWRlU3RvcmUg5qC45b+D5rWB56iL5ZKMIFVJL1VYIOea",
+        "hOWFqOmdouaUuemAoOOAguS9nOiAhea3seWIu+eQhuino+WOn+eJiCBTaWRlU3RvcmUg55qE5Zu65pyJ57y66Zm377yI5q+U",
+        "5aaC5omp5bGV5rWq6LS5IEFwcCBJROOAgeWQjuWPsOiAl+eUteOAgeicgueqneaVsOaNruS4iyBNaW5pbXV4ZXIg6L+e5o6l",
+        "5Y2h5q2744CB6K+B5LmmL1RlYW0gSUQg5LiN5Yy56YWN77yJ77yM5bm25b275bqV44CB5Yqh5a6e5Zyw6Kej5Yaz5LqG5a6D",
+        "5Lus77yM5LiT5Li65YWN6LS5IEFwcGxlIOW8gOWPkeiAhei0puWPt+eUqOaIt+mHj+i6q+aJk+mAoOOAggoKCeeqgeWHuuWK",
+        "n+iDve+8iOS4u+imgeS8mOWKv++8iQoKCUEuIOi2heaZuuiDvSBBcHAgSUQg566h55CG5LiOIElQQSDlronoo4XvvJoKCgkJ",
+        "4oCiCeWNleS4gOS4uyBJRCDlkIjlubbvvIh1c2VNYWluUHJvZmlsZSA9IHRydWXvvInvvJrlvLrliLbmiYDmnInlupTnlKjm",
+        "ianlsZXvvIguYXBwZXjvvInkuI7kuLvlupTnlKjlhbHnlKjlkIzkuIDkuKrmj4/ov7Dmlofku7bjgILlpI3mnYLlupTnlKjn",
+        "jrDlnKjlj6rmtojogJcgMSDkuKogQXBwIElE77yI5Y6f54mI6KaBIDPigJM1IOS4qu+8ie+8jOW9u+W6leino+WGs+WFjei0",
+        "uei0puWPt+avj+WRqCAxMCDkuKogQXBwIElEIOeahOmZkOWItuOAggoJ4oCiCeaZuuiDvSBJRCDmo4DmtYvkuI7lpI3nlKjn",
+        "rpfms5XvvJoKCeKAognlpoLmnpwgSVBBIOeahOWQjeensOWSjCBCdW5kbGUgSUQg6YO95LiO5bey5a6J6KOF5bqU55So5Yy5",
+        "6YWN77yM6Ieq5Yqo5qOA5rWL5Li65pu05paw77yI6Ieq5Yqo6KaG55uW77yM5LiN5by554Om5Lq65o+Q56S677yJ44CCCgni",
+        "gKIJ5a6J6KOF5paw5bqU55So5pe277yM5by556qX57uZ5Ye65piO56Gu6YCJ6aG577ya5L2/55So5Y6f5aeLIElE44CB5aSN",
+        "55So56m66Zey5penIElE77yI5raI6ICXIDAg5LiqIElEIOWQjemine+8ieOAgeaIluimhuebluW3suacieW6lOeUqOOAggoJ",
+        "4oCiCee7neWvueWuv+S4u+S/neaKpO+8muWkmuWxgui/h+a7pO+8jOWujOWFqOaKiiBTaWRlU3RvcmXjgIFBbHRTdG9yZeOA",
+        "gUxpdmVDb250YWluZXLvvIhMQytTU++8ieWPiuWFtuaJqeWxleaOkumZpOWcqCBJRCDlpI3nlKjmiJbopobnm5bliJfooajk",
+        "uYvlpJbvvIzpmLLmraLnlKjmiLfor6/liKDlrr/kuLvlupTnlKjjgIIKCeKAognoh6rliqjkv67lpI3plJnor68gODIyMO+8",
+        "muajgOa1i+WIsOacquazqOWGjOiuvuWkh++8iOmUmeivryA4MjIw77yJ5pe277yM57O757uf6Ieq5Yqo6Kem5Y+RIERldmlj",
+        "ZVJlZ2lzdHJhdGlvbkZsb3cg5rOo5YaMIFVESUQg5bm256uL5Y2z6YeN6K+V77yM5LiN5omT5pat5a6J6KOF44CCCgoJQi4g",
+        "6JyC56qd77yINEcvNUfvvInliLfmlrDmnLrliLbkuI7kuKTpmLbmrrXlv6vmjbfmjIfku6TvvJoKCgkJ4oCiCee9kee7nOaO",
+        "peWPo+WGheaguOajgOafpe+8iGdldGlmYWRkcnPvvInvvJrkuI3lho3pnaDov5DooYzlv6vmjbfmjIfku6TlhbPonILnqp3m",
+        "lbDmja7lkI7nmoTnjJzmtYvlu7bov5/vvIhzbGVlcO+8ie+8jOS7o+eggeebtOaOpeajgOafpSBpT1Mg55qEIHBkcF9pcDAg",
+        "572R57uc5o6l5Y+j77yM56Gu5YiH55+l6YGT6JyC56qdIElQIOWujOWFqOaSpOmUgOeahOaXtuWIu++8jOWQjOaXtuW/veeV",
+        "pSBWb0xURSDnq6/lj6PvvIhwZHBfaXAx4oCm77yJ77yM56Gu5L+dIDEwMCUg5YeG56Gu5YiH5ZueIExvY2FsRGV2VlBO44CC",
+        "CgnigKIJ5Lik6Zi25q615b+r5o235oyH5Luk5qih5byP77ya5YWI5Zyo5pyJ572R5pe25LuOIEFwcGxlIOS4i+i9veWFqOmD",
+        "qOaPj+i/sOaWh+S7tu+8iOmYtuautSAx77yMSlNPTiDnvJPlrZggMyDliIbpkp/vvInvvIzlho3mlq3nvZHkuIDmrKHmgKfm",
+        "ibnph4/ms6jlhaXorr7lpIfvvIjpmLbmrrUgMu+8ieOAggoJ4oCiCeWuieWFqOS8mOWFiOmYn+WIl++8muWni+e7iOaKiuWu",
+        "v+S4u+W6lOeUqO+8iFNpZGVTdG9yZSAvIExDK1NT77yJ5o6S5Zyo5pyA5ZCO5Yi35paw5oiW5rOo5YWl77yM6Ziy5q2iIGlP",
+        "UyDlnKjkuK3pgJTlhbPpl63lvZPliY3lupTnlKjjgIHmiZPmlq3pmJ/liJfph4zlhbblroPlupTnlKjjgIIKCglDLiDlhoXn",
+        "va7igJzns7vnu5/ljLvnlJ/igJ3lt6XlhbfvvJoK6L+Z5Liq5Yqf6IO95a+55pmu6YCa55So5oi35p6B5YW25a6d6LS144CC",
+        "5a6D5LiN6K6p55So5oi354yc5ZOq6YeM5Ye66ZSZ77yM6ICM5piv6L+Q6KGM6YC76L6R5riF5pmw55qEIDYg5q2l6Ieq5Yqo",
+        "6K+K5pat77yaCgoJCTEuCeaJq+aPjyB1dHVuL3R1biDnq6/lj6PvvIzpqozor4EgTG9jYWxEZXZWUE4g55qEIDEwLjcueC54",
+        "IElQ44CCCgkyLgnpqozor4HphY3lr7nmlofku7bnmoQgUGxpc3Qg57uT5p6E77yM5bm25ZCRIGxvY2tkb3duZCDlj5HpgIHl",
+        "rp7ml7YgcGluZ++8iOaXoCBXaS1GaSDml7boh6rliqjlvIDlhbPonILnqp3mlbDmja7vvInjgIIKCTMuCeWunuaXtua1i+iv",
+        "lSBBbmlzZXR0ZSDmnI3liqHlmajvvIznoa7kv53mraPnoa7ov5Tlm54gWC1BcHBsZS1JLU1EIOWSjCBYLUFwcGxlLUktTUQt",
+        "TSDmoIflpLTjgIIKCTQuCemqjOivgemSpeWMmeS4sumHjOeahOagueivgeS5puOAggoJNS4J5Lqk5Y+J5qC45a+55q+P5Liq",
+        "5bey5a6J6KOF5bqU55So55qE6K+B5Lmm5bqP5YiX5Y+377yM5pWw5o2u5bqT5LiN5Yy56YWN5oiW5Li656m65pe26Ieq5Yqo",
+        "5L+u5aSN44CCCgk2Lgnmo4DmtYvnlKjml6fniYjlronoo4XjgIHmi4bmiJDlpJrkuKogSUQg55qE5bqU55So77yM5o+Q6YaS",
+        "55So5oi36YeN5paw562+5ZCN44CCCgoJRC4g5oCn6IO944CB55S15rGg5LiO5a6J6KOF6YCf5bqm5LyY5YyW77yaCgoJCeKA",
+        "ognlrozlhajnp7vpmaTlkI7lj7Dpn7PpopHmkq3mlL7lmajvvIhBVkF1ZGlvRW5naW5lIC8gU2lsZW5jZS5tNGHvvInvvJrm",
+        "lLnnlKjmoIflh4YgYmVnaW5CYWNrZ3JvdW5kVGFza++8jOe7k+adn+WQjuWPsOiAl+eUte+8jOS/ruWkjeWQrOmfs+S5kOaI",
+        "luaItOiAs+acuuaXtueahOmfs+mikeWNoemhvy/lhrLnqoHjgIIKCeKAognnpoHnlKjmjIHnu60gSS9PIOaXpeW/l++8iENv",
+        "bnNvbGVMb2dnZXLvvInvvJrnpoHnlKggUGlwZSDlkowgZHVwMiDmioogc3Rkb3V0L3N0ZGVyciDmjZXojrfliLDlhoXlrZjv",
+        "vIzlpKfluYXpmY3kvY4gQy9SdXN0IOW6k++8iE1pbmltdXhlcu+8iei/kOihjOaXtueahCBDUFUg6LSf6L295ZKM6Zeq5a2Y",
+        "56Oo5o2f44CCCgnigKIJ56aB55SoIElQQSDph43mlrDljovnvKnvvIhwcmVmZXJSZXNpZ25lZElQQSA9IGZhbHNl77yJ77ya",
+        "562+5ZCN5ZCO55u05o6l6YCa6L+HIEFGQyDmjqjpgIEgLmFwcCDnm67lvZXlronoo4XvvIzkuI3lho3ph43mlrDmiZPljIXm",
+        "iJAgLmlwYe+8jOWkp+Wei+a4uOaIjy/lupTnlKjlronoo4Xlv6vkuIDlgI3ku6XkuIrjgIIKCeKAognlsY/olL3lkI7lj7Ag",
+        "Qm9uam91cu+8mumYsuatouW6lOeUqOWcqOWQjuWPsOaJq+aPjyBCb25qb3VyL21ETlPvvIzmioroioLmtYHml7bpl7Tlu7bp",
+        "lb/liLAgMzAg56eS44CCCgoJRS4g5aSa5rqQ5bqU55So5LuT5bqT5LiO5paw6Ze7L+aVhemanOaOkuafpeaMh+WNl++8mgoK",
+        "CeKAognlupTnlKjku5PlupPvvJrljIXlkKvpgJrnlKggSlNPTiDop6PmnpDlmajvvIhGZWF0dXJlZFVuaXZlcnNhbFJlcG9Q",
+        "YXJzZXLvvInvvIzlhbzlrrnlh6DkuY7miYDmnInku5PlupPmoIflh4bvvIhBbHRTdG9yZeOAgUVTaWdu44CBRmVhdGhlcuOA",
+        "gVNjYXJsZXTigKbvvInvvIzluKbnp43lrZDlupTnlKjlkozno4Hnm5jnvJPlrZjvvIzmiZPlvIDmoIfnrb7ljbPliLvliqDo",
+        "vb3vvIgwIOenkuetieW+he+8ie+8jOi/mOacieS4k+eUqCAuaXBhIOS4i+i9veeuoeeQhuWZqOOAggoJ4oCiCeaWsOmXu+S4",
+        "juaVhemanOaOkuafpeaMh+WNl++8muiHquWKqOS7jiBHaXRIdWIg6YWN572u5paH5Lu25ZCM5q2l5paH56ug44CB5Zu+54mH",
+        "5ZKM6KeG6aKR5pWZ56iL44CCCgnigKIJ5pm66IO9IFlvdVR1YmUg6KeG6aKR5aSE55CG77ya5rua5Yqo5pe25pi+56S66aKE",
+        "6Kej56CB55qE6Z2Z5oCB5rW35oql5Zu+54mH77yI5L+d5oyB5rWB55WFIDEyMGZwcyDmu5rliqjvvIzpm7YgV0tXZWJWaWV3",
+        "IOWIneWni+WMluWNoemhv++8ie+8jOeUqOaIt+eCueaSreaUvuaXtuaJjeWKoOi9vSBXZWJWaWV344CCCgoJRi4g55WM6Z2i",
+        "6K6+6K6h77yaCgoJ4oCiCee7n+S4gOeZveiJsuWNoeeJhyBVSe+8jOmFjeaYjuS6rua4kOWPmOiDjOaZr+WSjOmrmOWvueav",
+        "lOe6r+m7keaWh+Wtl++8iCMwMDAwMDDvvInvvIzlvbvlupXmtojpmaQgaU9TIOa3seiJsuaooeW8j+WvvOiHtOeahOm7kS/n",
+        "gbDog4zmma/lvILluLjjgIIKCgnms6jmhI/kuovpobnvvIjmnKrmnaXmlLnov5vvvIkKCgnigKIJ5p+Q5Lqb5bGe5oCn5aaC",
+        "IGlzQmFja2dyb3VuZFJlZnJlc2hFbmFibGVkIOWSjCBpc0lkbGVUaW1lb3V0RGlzYWJsZUVuYWJsZWQg5ZyoIGdldHRlciDp",
+        "h4znoaznvJbnoIHov5Tlm54gZmFsc2XjgILlpb3lpITmmK/nnIHnlLXvvIzkvYblpoLmnpznlKjmiLfkuIvovb3otoXlpKcg",
+        "SVBB77yI5YegIEdC77yJ5LiU5Lit6YCU5oGv5bGP77yMaU9TIOWPr+iDveaaguWBnOi/nuaOpeOAggoKCeacgOe7iOivhOS7",
+        "twoKCeKAognor4TliIbvvJo5LjUgLyAxMOOAggoJ4oCiCei/meaYr+S4gOS4quaKgOacr+i0qOmHj+aegemrmOeahOWumuWI",
+        "tuWIhuaUr+OAguS7o+eggeW6k+S4jeS7heaJk+ejqOS6hue+juingu+8iOWHhuehruacrOWcsOWMluOAgeeugOa0geaYjuS6",
+        "rueVjOmdouOAgea1geeVheWKqOeUu++8ie+8jOi/mOS7juagueacrOS4iuino+WGs+S6hiBTaWRlU3RvcmUg5ZyoIGlPUyDk",
+        "uIrmnIDpmr7nmoTpl67popjvvIgxIOS4qiBBcHAgSUQg5LyY5YyW44CB5Y+v6Z2g55qE6JyC56qd6Ieq5Yqo5YyW44CB6Ieq",
+        "5Yqo6K+K5pat77yJ44CC4oCdCgpodHRwczovL2RyaXZlLmdvb2dsZS5jb20vZmlsZS9kLzF5dlpRR2Q2R003cG8wYnNIUHJQ",
+        "N1NJREtmaDFGQk9fNC92aWV3P3VzcD1kcml2ZXNkawoKaHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL05ndXll",
+        "bmh1eWhvYW4vVGVzdC9tYWluL0hvYS5wbmcK",
+        ]
+        guard let data = Data(base64Encoded: chunks.joined()) else { return "" }
+        return String(decoding: data, as: UTF8.self)
+    }
 
     private static let videoExtensions = [".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi", ".m3u8"]
     private static let imageExtensions = [".jpg", ".jpeg", ".png", ".gif", ".webp", ".heic", ".bmp", ".svg"]
@@ -1581,7 +1732,7 @@ private final class GuidesHeroHeaderView: UIView {
 
         let titleLabel = UILabel()
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.text = "Tin tức & Sửa lỗi"
+        titleLabel.text = "新闻与修复"
         if let roundedDesc = UIFont.systemFont(ofSize: 23, weight: .heavy).fontDescriptor.withDesign(.rounded) {
             titleLabel.font = UIFont(descriptor: roundedDesc, size: 23)
         } else {
@@ -1599,7 +1750,7 @@ private final class GuidesHeroHeaderView: UIView {
 
         let subLabel = UILabel()
         subLabel.translatesAutoresizingMaskIntoConstraints = false
-        subLabel.text = "Cẩm nang khắc phục sự cố do cộng đồng mạng chia sẻ"
+        subLabel.text = "社区分享的故障修复指南"
         subLabel.font = UIFont.systemFont(ofSize: 13.5, weight: .semibold)
         subLabel.textColor = SourcesCSSTheme.white.withAlphaComponent(0.96)
         subLabel.textAlignment = .center
@@ -1623,7 +1774,7 @@ private final class GuidesHeroHeaderView: UIView {
         sectionIconBox.addSubview(sectionIconView)
 
         sectionTitleLabel.translatesAutoresizingMaskIntoConstraints = false
-        sectionTitleLabel.text = "TỔNG HỢP CÁC DANH MỤC"
+        sectionTitleLabel.text = "分类汇总"
         sectionTitleLabel.textColor = SourcesCSSTheme.blue
         if let roundedSecDesc = UIFont.systemFont(ofSize: 15, weight: .heavy).fontDescriptor.withDesign(.rounded) {
             sectionTitleLabel.font = UIFont(descriptor: roundedSecDesc, size: 15)
@@ -1634,7 +1785,7 @@ private final class GuidesHeroHeaderView: UIView {
         underlineView.translatesAutoresizingMaskIntoConstraints = false
 
         countBadgeButton.translatesAutoresizingMaskIntoConstraints = false
-        countBadgeButton.setTitle("  Mới nhất ▲  ", for: .normal)
+        countBadgeButton.setTitle(  最新 ▲  ", for: .normal)
         countBadgeButton.setTitleColor(SourcesCSSTheme.white, for: .normal)
         countBadgeButton.titleLabel?.font = UIFont.systemFont(ofSize: 11.5, weight: .heavy)
         countBadgeButton.layer.cornerRadius = 11
@@ -1705,7 +1856,7 @@ private final class GuidesHeroHeaderView: UIView {
 
     func updateCount(_ count: Int) {
         if count > 0 {
-            countBadgeButton.setTitle("  \(count) bài viết  ", for: .normal)
+            countBadgeButton.setTitle(  \(count) 篇  ", for: .normal)
             countBadgeButton.isHidden = false
             setNeedsLayout()
             layoutIfNeeded()
@@ -1943,14 +2094,14 @@ private final class GuideTopicRowCell: UITableViewCell {
         subtitleLabel.text = article.previewSubtitle
 
         if isTopPriority {
-            priorityTagLabel.text = "★ Mới"
+            priorityTagLabel.text = "★ 最新"
             priorityTagLabel.isHidden = false
         } else {
             priorityTagLabel.isHidden = true
         }
 
         let steps = article.stepCount
-        stepsTagLabel.text = steps > 0 ? "\(steps) bước" : "Chi tiết"
+        stepsTagLabel.text = steps > 0 ? "\(steps) 步" : "详情"
 
         // Gộp ảnh + đính kèm thành con số gọn gàng theo Cách 1: [🖼 1  🎬 2  ⬇️ 1]
         let imgs = article.imageCount + article.attachmentCount
@@ -2058,14 +2209,14 @@ private final class GuideStyledImageView: UIView {
         shimmerActivity.hidesWhenStopped = true
 
         errorLabel.translatesAutoresizingMaskIntoConstraints = false
-        errorLabel.text = "Không thể tải hình ảnh minh họa"
+        errorLabel.text = "配图加载失败"
         errorLabel.font = UIFont.systemFont(ofSize: 13.5, weight: .semibold)
         errorLabel.textColor = SourcesCSSTheme.pureBlack
         errorLabel.textAlignment = .center
         errorLabel.isHidden = true
 
         retryButton.translatesAutoresizingMaskIntoConstraints = false
-        retryButton.setTitle("  Thử tải lại ảnh  ", for: .normal)
+        retryButton.setTitle(  重新加载图片  ", for: .normal)
         retryButton.setTitleColor(SourcesCSSTheme.white, for: .normal)
         retryButton.titleLabel?.font = UIFont.systemFont(ofSize: 12.5, weight: .bold)
         retryButton.backgroundColor = SourcesCSSTheme.blue
@@ -2263,7 +2414,7 @@ private final class ProminentGradientDownloadButton: UIControl {
         spinner.color = .white
         spinner.hidesWhenStopped = true
 
-        titleLabel.text = "Nhấn Vào Đây Để Tải Về"
+        titleLabel.text = "点这里下载"
         if let roundedDesc = UIFont.systemFont(ofSize: 17, weight: .heavy).fontDescriptor.withDesign(.rounded) {
             titleLabel.font = UIFont(descriptor: roundedDesc, size: 17)
         } else {
@@ -2306,7 +2457,7 @@ private final class ProminentGradientDownloadButton: UIControl {
         if isLoading {
             iconImageView.isHidden = true
             spinner.startAnimating()
-            titleLabel.text = "Đang Tải Về"
+            titleLabel.text = "正在下载"
             gradientLayer.colors = [
                 SourcesCSSTheme.purple.cgColor,
                 SourcesCSSTheme.blue.cgColor
@@ -2314,7 +2465,7 @@ private final class ProminentGradientDownloadButton: UIControl {
         } else {
             spinner.stopAnimating()
             iconImageView.isHidden = false
-            titleLabel.text = "Nhấn Vào Đây Để Tải Về"
+            titleLabel.text = "点这里下载"
             gradientLayer.colors = [
                 SourcesCSSTheme.blue.cgColor,
                 SourcesCSSTheme.purple.cgColor
@@ -2447,7 +2598,7 @@ private final class GuideDownloadActionCardView: UIView {
     }
 
     private func makeNoticeAttributedText() -> NSAttributedString {
-        let mainText = "Chờ tải xong bạn chọn Lưu Vào Tệp để lưu file"
+        let mainText = "下载完成后选择「存储到文件」保存"
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineSpacing = 3.5
 
@@ -2461,7 +2612,7 @@ private final class GuideDownloadActionCardView: UIView {
         )
 
         let nsMain = mainText as NSString
-        let highlightRange = nsMain.range(of: "Lưu Vào Tệp", options: .caseInsensitive)
+        let highlightRange = nsMain.range(of: "存储到文件", options: .caseInsensitive)
         if highlightRange.location != NSNotFound {
             result.addAttributes([
                 .foregroundColor: SourcesCSSTheme.blue,
@@ -2813,7 +2964,7 @@ private final class GuideArticleDetailViewController: UIViewController {
 
         let badgePill = UILabel()
         badgePill.translatesAutoresizingMaskIntoConstraints = false
-        badgePill.text = "  ✦ CHỦ ĐỀ #\(article.orderNumber)  "
+        badgePill.text =   ✦ 主题 #\(article.orderNumber)  "
         badgePill.font = UIFont.systemFont(ofSize: 11.5, weight: .heavy)
         badgePill.textColor = SourcesCSSTheme.heroBlue
         badgePill.backgroundColor = SourcesCSSTheme.heroPillBg
@@ -2838,7 +2989,7 @@ private final class GuideArticleDetailViewController: UIViewController {
 
         let subLabel = UILabel()
         subLabel.translatesAutoresizingMaskIntoConstraints = false
-        subLabel.text = "Mọi cách khắc phục không đảm bảo thành công 100%, bạn cần kiên nhẫn và thực hiện lại nhiều lần."
+        subLabel.text = "所有修复方法都不保证 100% 成功，需要耐心多试几次。"
         subLabel.font = UIFont.systemFont(ofSize: 13, weight: .semibold)
         subLabel.textColor = SourcesCSSTheme.white.withAlphaComponent(0.95)
         subLabel.textAlignment = .center
@@ -2898,7 +3049,7 @@ private final class GuideArticleDetailViewController: UIViewController {
 
         let primaryLabel = UILabel()
         primaryLabel.translatesAutoresizingMaskIntoConstraints = false
-        primaryLabel.text = "HƯỚNG DẪN & KHẮC PHỤC SỰ CỐ"
+        primaryLabel.text = "指南与故障修复"
         primaryLabel.textColor = SourcesCSSTheme.blue
         if let roundedDesc = UIFont.systemFont(ofSize: 15, weight: .heavy).fontDescriptor.withDesign(.rounded) {
             primaryLabel.font = UIFont(descriptor: roundedDesc, size: 15)
@@ -2937,7 +3088,7 @@ private final class GuideArticleDetailViewController: UIViewController {
 
     private func buildArticleContent() {
         if article.blocks.isEmpty {
-            let emptyCard = makeTextCardView(for: "Nội dung hướng dẫn đang được cập nhật.")
+            let emptyCard = makeTextCardView(for: "指南内容更新中。")
             contentStackView.addArrangedSubview(emptyCard)
             return
         }
@@ -3091,7 +3242,7 @@ private final class GuideArticleDetailViewController: UIViewController {
 
         let config = UIImage.SymbolConfiguration(pointSize: 14, weight: .bold)
         btn.setImage(UIImage(systemName: "chevron.left", withConfiguration: config), for: .normal)
-        btn.setTitle("  Quay lại  ", for: .normal)
+        btn.setTitle(  返回  ", for: .normal)
         btn.titleLabel?.font = UIFont.systemFont(ofSize: 14, weight: .bold)
         btn.tintColor = SourcesCSSTheme.blue
         btn.setTitleColor(SourcesCSSTheme.blue, for: .normal)
@@ -3288,7 +3439,7 @@ private extension SourcesViewController {
 
         let infoLabel = UILabel()
         infoLabel.translatesAutoresizingMaskIntoConstraints = false
-        infoLabel.text = "Dữ liệu hướng dẫn được đồng bộ trực tiếp từ hệ thống máy chủ\nKéo xuống để cập nhật các hướng dẫn mới nhất"
+        infoLabel.text = "指南为内置中文版\n下拉可重新加载"
         infoLabel.font = UIFont.systemFont(ofSize: 12.5, weight: .semibold)
         infoLabel.textColor = SourcesCSSTheme.subText
         infoLabel.numberOfLines = 2
@@ -3326,7 +3477,7 @@ private extension SourcesViewController {
         stateSubtitleLabel.numberOfLines = 0
 
         stateRetryButton.translatesAutoresizingMaskIntoConstraints = false
-        stateRetryButton.setTitle("  Tải Lại Hướng Dẫn  ", for: .normal)
+        stateRetryButton.setTitle(  重新加载指南  ", for: .normal)
         stateRetryButton.setTitleColor(SourcesCSSTheme.white, for: .normal)
         stateRetryButton.titleLabel?.font = UIFont.systemFont(ofSize: 14, weight: .bold)
         stateRetryButton.backgroundColor = SourcesCSSTheme.blue
@@ -3375,6 +3526,22 @@ private extension SourcesViewController {
     }
 
     func fetchGuidesFromGitHub(showLoadingCard: Bool) {
+        // 内置中文指南：直接解析内嵌文本，不联网、不读旧越南语缓存
+        let embeddedText = GuideParser.embeddedChineseGuideText
+        let parsedArticles = GuideParser.parse(embeddedText)
+        if !parsedArticles.isEmpty {
+            UserDefaults.standard.set(embeddedText, forKey: "CachedGitHubGuidesText")
+            self.articles = parsedArticles
+            self.heroHeaderView.updateCount(parsedArticles.count)
+            self.guidesTableView.reloadData()
+            self.stateCardView.isHidden = true
+            self.stateActivityIndicator.stopAnimating()
+            self.prefetchAllArticleVideoThumbnails(parsedArticles)
+            #if !os(tvOS)
+            self.refreshControl.endRefreshing()
+            #endif
+            return
+        }
         guard !isLoadingGuides else { return }
 
         let cacheKey = "CachedGitHubGuidesText"
@@ -3393,8 +3560,8 @@ private extension SourcesViewController {
         if showLoadingCard && articles.isEmpty {
             stateCardView.isHidden = false
             stateActivityIndicator.startAnimating()
-            stateTitleLabel.text = "Đang tải danh sách hướng dẫn..."
-            stateSubtitleLabel.text = "Vui lòng chờ trong giây lát khi hệ thống đồng bộ nội dung mới nhất."
+            stateTitleLabel.text = "正在加载指南列表..."
+            stateSubtitleLabel.text = "请稍候，正在同步最新内容。"
             stateRetryButton.isHidden = true
         }
 
@@ -3411,7 +3578,7 @@ private extension SourcesViewController {
 
             guard let rawURL = GuideParser.convertToRawGitHubURL(GuideParser.githubGuideURL) else {
                 if self.articles.isEmpty {
-                    self.showErrorState(message: "Đường dẫn cấu hình hướng dẫn không hợp lệ.")
+                    self.showErrorState(message: "指南配置地址无效。")
                 }
                 return
             }
@@ -3444,11 +3611,11 @@ private extension SourcesViewController {
                     self.stateActivityIndicator.stopAnimating()
                     self.prefetchAllArticleVideoThumbnails(parsedArticles)
                 } else if self.articles.isEmpty {
-                    self.showErrorState(message: "Hiện chưa có bài viết hướng dẫn nào trong tệp cấu hình.")
+                    self.showErrorState(message: "配置文件中暂无指南文章。")
                 }
             } catch {
                 if self.articles.isEmpty {
-                    self.showErrorState(message: "Không thể kết nối tới máy chủ GitHub. Vui lòng kiểm tra kết nối mạng và thử lại.")
+                    self.showErrorState(message: "无法连接 GitHub 服务器，请检查网络后重试。")
                 }
             }
         }
@@ -3457,7 +3624,7 @@ private extension SourcesViewController {
     func showErrorState(message: String) {
         stateCardView.isHidden = false
         stateActivityIndicator.stopAnimating()
-        stateTitleLabel.text = "Chưa tải được dữ liệu"
+        stateTitleLabel.text = "数据加载失败"
         stateSubtitleLabel.text = message
         stateRetryButton.isHidden = false
     }

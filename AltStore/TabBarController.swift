@@ -451,11 +451,11 @@ extension TabBarController
 
         var vietnameseTitle: String {
             switch self {
-            case .news:     return "Tổng quan"
-            case .sources:  return "Sửa lỗi"
-            case .browse:   return "Kho App"
-            case .myApps:   return "Ứng dụng"
-            case .settings: return "Cài đặt"
+            case .news:     return "概览"
+            case .sources:  return "修复问题"
+            case .browse:   return "浏览"
+            case .myApps:   return "我的应用"
+            case .settings: return "设置"
             }
         }
 
