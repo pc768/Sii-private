@@ -156,17 +156,17 @@ struct UserCustomizationsView: View {
                 heroBannerView
 
                 VStack(alignment: .leading, spacing: 10) {
-                    sectionHeader(title: "DỮ LIỆU ĐỊNH DANH ANISETTE", icon: "person.badge.shield.checkmark.fill")
+                    sectionHeader(title: "ANISETTE 身份数据", icon: "person.badge.shield.checkmark.fill")
                     
                     sectionCard {
                         NavigationLink(destination: AnisetteDataView()) {
                             HStack(spacing: 12) {
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text("Cấu hình máy khách Anisette")
+                                    Text("Anisette 客户端配置")
                                         .font(.system(size: 15.5, weight: .bold))
                                         .foregroundColor(CustomizationsCSSTheme.pureBlack)
                                         .fixedSize(horizontal: false, vertical: true)
-                                    Text("Xem và quản lý thông tin định danh thiết bị cùng dữ liệu cấp phép Anisette")
+                                    Text("查看和管理设备身份信息与 Anisette 授权数据")
                                         .font(.system(size: 12.2, weight: .medium))
                                         .foregroundColor(CustomizationsCSSTheme.subText)
                                         .fixedSize(horizontal: false, vertical: true)
@@ -195,10 +195,10 @@ struct UserCustomizationsView: View {
                         } label: {
                             HStack {
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text("Đặt lại dữ liệu adi.pb")
+                                    Text("重置 adi.pb 数据")
                                         .font(.system(size: 15.5, weight: .bold))
                                         .foregroundColor(CustomizationsCSSTheme.magenta)
-                                    Text("Xoá dữ liệu cấp phép Anisette cục bộ khỏi Chuỗi khóa bảo mật")
+                                    Text("从钥匙串中删除本地 Anisette 授权数据")
                                         .font(.system(size: 12.2, weight: .medium))
                                         .foregroundColor(CustomizationsCSSTheme.subText)
                                 }
@@ -223,10 +223,10 @@ struct UserCustomizationsView: View {
                 generalSection
 
                 VStack(alignment: .leading, spacing: 10) {
-                    sectionHeader(title: "XÁC MINH ỨNG DỤNG", icon: "checkmark.shield.fill")
+                    sectionHeader(title: "应用验证", icon: "checkmark.shield.fill")
                     
                     sectionCard {
-                        toggleRow(title: "Tắt tất cả bước xác minh", isOn: Binding(
+                        toggleRow(title: "关闭所有验证步骤", isOn: Binding(
                             get: { appVerificationDisabled },
                             set: { newValue in
                                 appVerificationDisabled = newValue
@@ -237,7 +237,7 @@ struct UserCustomizationsView: View {
                         divider
                         
                         Group {
-                            toggleRow(title: "Kiểm tra Mã định danh gói (ID ứng dụng)", isOn: Binding(
+                            toggleRow(title: "检查包标识符（应用 ID）", isOn: Binding(
                                 get: { isBundleIDVerificationEnabled },
                                 set: { newValue in
                                     isBundleIDVerificationEnabled = newValue
@@ -247,7 +247,7 @@ struct UserCustomizationsView: View {
                             
                             divider
                             
-                            toggleRow(title: "Kiểm tra phiên bản hệ điều hành iOS", isOn: Binding(
+                            toggleRow(title: "检查 iOS 系统版本", isOn: Binding(
                                 get: { isiOSVersionVerificationEnabled },
                                 set: { newValue in
                                     isiOSVersionVerificationEnabled = newValue
@@ -257,7 +257,7 @@ struct UserCustomizationsView: View {
                             
                             divider
                             
-                            toggleRow(title: "Kiểm tra phiên bản ứng dụng", isOn: Binding(
+                            toggleRow(title: "检查应用版本", isOn: Binding(
                                 get: { isAppVersionVerificationEnabled },
                                 set: { newValue in
                                     isAppVersionVerificationEnabled = newValue
@@ -267,7 +267,7 @@ struct UserCustomizationsView: View {
                             
                             divider
                             
-                            toggleRow(title: "Kiểm tra quyền truy cập ứng dụng", isOn: Binding(
+                            toggleRow(title: "检查应用权限", isOn: Binding(
                                 get: { !permissionCheckingDisabled },
                                 set: { newValue in
                                     permissionCheckingDisabled = !newValue
@@ -317,14 +317,14 @@ struct UserCustomizationsView: View {
                             .foregroundColor(.white)
                     }
 
-                    Text("Tùy Chỉnh Người Dùng")
+                    Text("用户自定义")
                         .font(.system(size: 22, weight: .heavy, design: .rounded))
                         .foregroundColor(CustomizationsCSSTheme.white)
                         .multilineTextAlignment(.center)
                         .shadow(color: Color.black.opacity(0.28), radius: 4, x: 0, y: 2)
                 }
 
-                Text("Thiết lập chuyên sâu quy trình cài đặt, xác minh và làm mới ứng dụng")
+                Text("深入设置应用安装、验证与刷新流程")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(CustomizationsCSSTheme.white.opacity(0.96))
                     .multilineTextAlignment(.center)
@@ -412,10 +412,10 @@ struct UserCustomizationsView: View {
     @ViewBuilder
     private var generalSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionHeader(title: "CÀI ĐẶT CHUNG", icon: "gearshape.2.fill")
+            sectionHeader(title: "通用设置", icon: "gearshape.2.fill")
             
             sectionCard {
-                toggleRow(title: "Tùy chỉnh tệp cấu hình Info.plist", isOn: Binding(
+                toggleRow(title: "自定义 Info.plist 配置文件", isOn: Binding(
                     get: { customizeInfoPlist },
                     set: { newValue in
                         customizeInfoPlist = newValue
@@ -426,7 +426,7 @@ struct UserCustomizationsView: View {
                 divider
                 
                 /* [ĐÃ ẨN GIAO DIỆN: TÙY CHỈNH MÃ ĐỊNH DANH ỨNG DỤNG (ID) & TÙY CHỈNH TIỆN ÍCH MỞ RỘNG]
-                toggleRow(title: "Tùy chỉnh Mã định danh ứng dụng (ID)", isOn: Binding(
+                toggleRow(title: "自定义应用标识符（ID）", isOn: Binding(
                     get: { customizeInfoPlist ? true : customizeAppId },
                     set: { newValue in
                         customizeAppId = newValue
@@ -440,7 +440,7 @@ struct UserCustomizationsView: View {
                 
                 // Nút chọn Tiện ích mở rộng dạng Viên thuốc (Capsule) mở rộng chứa trọn 1 hàng tiếng Việt
                 HStack(spacing: 10) {
-                    Text("Tùy chỉnh Tiện ích mở rộng")
+                    Text("自定义扩展")
                         .font(.system(size: 15.5, weight: .bold))
                         .foregroundColor(CustomizationsCSSTheme.pureBlack)
                         .lineLimit(2)
@@ -474,7 +474,7 @@ struct UserCustomizationsView: View {
                 */
                 
                 HStack(spacing: 10) {
-                    Text("Chế độ nhập tệp mặc định")
+                    Text("默认导入文件方式")
                         .font(.system(size: 15.5, weight: .bold))
                         .foregroundColor(CustomizationsCSSTheme.pureBlack)
                         .lineLimit(2)
@@ -507,8 +507,8 @@ struct UserCustomizationsView: View {
                 divider
 
                 toggleRow(
-                    title: "Xác nhận trước khi cài đặt ứng dụng",
-                    subtitle: "Hiển thị hộp thoại xác nhận trước khi cài đặt hoặc nhập tệp ứng dụng",
+                    title: "安装应用前确认",
+                    subtitle: "安装或导入应用文件前显示确认对话框",
                     isOn: Binding(
                         get: { isInstallConfirmationEnabled },
                         set: { newValue in
@@ -521,8 +521,8 @@ struct UserCustomizationsView: View {
                 divider
 
                 toggleRow(
-                    title: "Xoá tùy chỉnh khi gỡ cài đặt",
-                    subtitle: "Đặt lại hồ sơ cấp phép, chứng chỉ tùy chỉnh và dữ liệu phụ khi xoá ứng dụng",
+                    title: "卸载时删除自定义设置",
+                    subtitle: "删除应用时重置描述文件、自定义证书和附属数据",
                     isOn: Binding(
                         get: { isClearCustomizationsOnUninstallEnabled },
                         set: { newValue in
@@ -535,8 +535,8 @@ struct UserCustomizationsView: View {
                 divider
 
                 toggleRow(
-                    title: "Tự động mở ứng dụng sau khi cài xong",
-                    subtitle: "Tự động khởi chạy ứng dụng ngay sau khi quá trình cài đặt hoàn tất",
+                    title: "安装完成后自动打开应用",
+                    subtitle: "安装完成后立即自动启动应用",
                     isOn: Binding(
                         get: { isAutoLaunchAppAfterInstallEnabled },
                         set: { newValue in
@@ -549,8 +549,8 @@ struct UserCustomizationsView: View {
                 divider
                 
                 toggleRow(
-                    title: "Tự động sửa định danh Nhóm ứng dụng",
-                    subtitle: isFreeAccount ? "Bắt buộc đối với tài khoản nhà phát triển miễn phí" : "Tự động sửa lỗi lệch chữ hoa/thường trong Nhóm ứng dụng",
+                    title: "自动修正应用组标识符",
+                    subtitle: isFreeAccount ? "免费开发者账号必须开启" : "自动修正应用组大小写不一致问题",
                     isOn: Binding(
                         get: { isFreeAccount ? true : autoFixAppGroupIDs },
                         set: { newValue in
@@ -565,8 +565,8 @@ struct UserCustomizationsView: View {
                 divider
 
                 toggleRow(
-                    title: "Tùy chỉnh Biểu tượng ứng dụng",
-                    subtitle: "Hỏi chọn biểu tượng thay thế trước khi cài đặt",
+                    title: "自定义应用图标",
+                    subtitle: "安装前询问选择替代图标",
                     isOn: Binding(
                         get: { customizeAppIcon },
                         set: { newValue in
@@ -614,45 +614,45 @@ struct UserCustomizationsView: View {
     private func localizedOptionTitle(_ rawTitle: String) -> String {
         let trimmed = rawTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         let dictionary: [String: String] = [
-            "Prompt User": "Hỏi người dùng",
-            "prompt user": "Hỏi người dùng",
-            "Use Main Profile": "Dùng hồ sơ chính",
-            "use main profile": "Dùng hồ sơ chính",
-            "Ask": "Hỏi người dùng",
-            "Always Ask": "Luôn hỏi",
-            "Prompt": "Hỏi người dùng",
-            "Keep": "Giữ nguyên",
-            "Keep All": "Giữ tất cả",
-            "Keep Extensions": "Giữ tiện ích",
-            "Remove": "Xoá bỏ",
-            "Remove All": "Xoá tất cả",
-            "Remove Extensions": "Xoá tiện ích",
-            "Register New": "Đăng ký hồ sơ mới",
-            "Create Separate Profiles": "Tạo hồ sơ riêng",
-            "Default": "Mặc định",
-            "Automatic": "Tự động",
-            "None": "Không dùng",
-            "Off": "Tắt",
-            "Disabled": "Đã tắt",
-            "Enabled": "Đã bật",
+            "Prompt User": "询问用户",
+            "prompt user": "询问用户",
+            "Use Main Profile": "使用主描述文件",
+            "use main profile": "使用主描述文件",
+            "Ask": "询问用户",
+            "Always Ask": "始终询问",
+            "Prompt": "询问用户",
+            "Keep": "保留",
+            "Keep All": "保留全部",
+            "Keep Extensions": "保留扩展",
+            "Remove": "移除",
+            "Remove All": "移除全部",
+            "Remove Extensions": "移除扩展",
+            "Register New": "注册新描述文件",
+            "Create Separate Profiles": "创建单独的描述文件",
+            "Default": "默认",
+            "Automatic": "自动",
+            "None": "不使用",
+            "Off": "关闭",
+            "Disabled": "已关闭",
+            "Enabled": "已开启",
             
-            "Files": "Tệp (Files)",
-            "File": "Tệp tin",
-            "Files App": "Ứng dụng Tệp",
-            "URL": "Liên kết URL",
-            "Web URL": "Liên kết mạng",
-            "Link": "Liên kết",
-            "Both": "Hỏi người dùng"
+            "Files": "文件（Files）",
+            "File": "文件",
+            "Files App": "“文件”应用",
+            "URL": "URL 链接",
+            "Web URL": "网络链接",
+            "Link": "链接",
+            "Both": "询问用户"
         ]
         if let exactMatch = dictionary[trimmed] {
             return exactMatch
         }
         let lowercased = trimmed.lowercased()
         if lowercased == "prompt user" {
-            return "Hỏi người dùng"
+            return "询问用户"
         }
         if lowercased == "use main profile" {
-            return "Dùng hồ sơ chính"
+            return "使用主描述文件"
         }
         return rawTitle
     }
@@ -660,25 +660,25 @@ struct UserCustomizationsView: View {
     private func presentResetAdiDialog() {
         guard let top = UIApplication.shared.topViewController() else { return }
         let alertController = UIAlertController(
-            title: "Đặt lại dữ liệu adi.pb",
-            message: "Thao tác này sẽ đăng xuất ID Apple của bạn khỏi SideStore và xoá dữ liệu adi.pb đã cấp phép khỏi Chuỗi khóa bảo mật. Chứng chỉ ký hiện tại của bạn vẫn sẽ được giữ nguyên.",
+            title: "重置 adi.pb 数据",
+            message: "此操作将使你的 Apple ID 从 SideStore 退出登录，并从钥匙串中删除已授权的 adi.pb 数据。当前签名证书将保留。",
             preferredStyle: .alert
         )
         let contentVC = ResetAdiAlertViewController()
         alertController.setValue(contentVC, forKey: "contentViewController")
         
-        let cancelAction = UIAlertAction(title: "Huỷ", style: .cancel, handler: nil)
-        let resetAction = UIAlertAction(title: "Đặt lại & Đăng xuất", style: .destructive) { _ in
+        let cancelAction = UIAlertAction(title: "取消", style: .cancel, handler: nil)
+        let resetAction = UIAlertAction(title: "重置并退出登录", style: .destructive) { _ in
             let keepHeaders = contentVC.isKeepHeadersChecked
             Task {
                 await AuthManager.shared.signOut(keepCertificate: true, keepAnisetteData: false, keepAnisetteHeaders: keepHeaders)
-                debugLog("Đã đặt lại adi.pb (giữ tiêu đề Anisette: \(keepHeaders)) và đăng xuất")
+                debugLog("已重置 adi.pb（保留 Anisette 标头：\(keepHeaders)）并退出登录")
                 if let topVC = UIApplication.shared.topViewController() {
                     let detail = keepHeaders
-                        ? "Đã đăng xuất ID Apple. Bây giờ bạn có thể đăng nhập lại với dữ liệu cấp phép mới."
-                        : "Đã đăng xuất ID Apple. Đã đặt lại adi.pb và cấu hình tiêu đề về mặc định."
+                        ? "已退出 Apple ID。现在可以使用新的授权数据重新登录。"
+                        : "已退出 Apple ID。adi.pb 和标头配置已恢复默认。"
                     ToastView(
-                        text: "Đã xoá dữ liệu adi.pb!",
+                        text: "已删除 adi.pb 数据！",
                         detailText: detail
                     ).show(in: topVC)
                 }

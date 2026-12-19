@@ -188,12 +188,12 @@ class AnisetteDataViewModel: ObservableObject {
         )
         await AnisetteConfigManager.shared.saveConfig(config)
         updateRawEditableJSON()
-        showToast(text: "Đã lưu cấu hình thành công!")
+        showToast(text: "配置保存成功！")
     }
 
     func saveRawJSON() async {
         guard let data = rawEditableJSON.data(using: .utf8) else {
-            showToast(text: "Lỗi mã hóa dữ liệu", detailText: "Không thể mã hóa chuỗi JSON sang định dạng UTF-8.")
+            showToast(text: "数据编码错误", detailText: "无法将 JSON 字符串编码为 UTF-8。")
             return
         }
 
@@ -211,9 +211,9 @@ class AnisetteDataViewModel: ObservableObject {
 
             await AnisetteConfigManager.shared.saveConfig(config)
             updateRawEditableJSON()
-            showToast(text: "Đã lưu cấu hình JSON thành công!")
+            showToast(text: "JSON 配置保存成功！")
         } catch {
-            showToast(text: "Cấu trúc JSON không hợp lệ", error: error)
+            showToast(text: "JSON 结构无效", error: error)
         }
     }
 
@@ -229,7 +229,7 @@ class AnisetteDataViewModel: ObservableObject {
         customRoutingInfo = ""
         updateRawEditableJSON()
         await save()
-        showToast(text: "Đã khôi phục về cấu hình mặc định.")
+        showToast(text: "已恢复默认配置。")
     }
 
     func importJSON(url: URL) async {
@@ -254,9 +254,9 @@ class AnisetteDataViewModel: ObservableObject {
             customSerialNumber = config.customSerialNumber ?? ""
             customRoutingInfo = config.customRoutingInfo ?? ""
             updateRawEditableJSON()
-            showToast(text: "Nhập cấu hình thành công!", detailText: url.lastPathComponent)
+            showToast(text: "导入配置成功！", detailText: url.lastPathComponent)
         } catch {
-            showToast(text: "Nhập cấu hình thất bại", error: error)
+            showToast(text: "导入配置失败", error: error)
         }
     }
 
@@ -267,7 +267,7 @@ class AnisetteDataViewModel: ObservableObject {
             try data.write(to: tempURL, options: .atomic)
             return tempURL
         } catch {
-            showToast(text: "Xuất cấu hình thất bại", error: error)
+            showToast(text: "导出配置失败", error: error)
             return nil
         }
     }
@@ -279,7 +279,7 @@ class AnisetteDataViewModel: ObservableObject {
         do {
             let activeServer = UserDefaults.standard.menuAnisetteURL
             guard !activeServer.isEmpty, let url = URL(string: activeServer) else {
-                throw NSError(domain: "AnisetteDataViewModel", code: -1, userInfo: [NSLocalizedDescriptionKey: "Chưa cấu hình địa chỉ máy chủ Anisette đang hoạt động."])
+                throw NSError(domain: "AnisetteDataViewModel", code: -1, userInfo: [NSLocalizedDescriptionKey: "尚未配置正在使用的 Anisette 服务器地址。"])
             }
 
             let clientInfoURL = url.appendingPathComponent("v3").appendingPathComponent("client_info")
@@ -288,7 +288,7 @@ class AnisetteDataViewModel: ObservableObject {
 
             let (data, _) = try await URLSession.shared.data(for: request)
             guard let json = try JSONSerialization.jsonObject(with: data) as? [String: String] else {
-                throw NSError(domain: "AnisetteDataViewModel", code: -2, userInfo: [NSLocalizedDescriptionKey: "Phản hồi từ máy chủ không phải là định dạng JSON hợp lệ."])
+                throw NSError(domain: "AnisetteDataViewModel", code: -2, userInfo: [NSLocalizedDescriptionKey: "服务器响应不是有效的 JSON 格式。"])
             }
 
             await AnisetteConfigManager.shared.saveServerHeaders(json)
@@ -299,16 +299,16 @@ class AnisetteDataViewModel: ObservableObject {
                 serverReturnedHeadersJSON = str
             }
 
-            showToast(text: "Đã tải cấu hình từ máy chủ!", detailText: url.host)
+            showToast(text: "已从服务器加载配置！", detailText: url.host)
         } catch {
-            showToast(text: "Không thể tải từ máy chủ", error: error)
+            showToast(text: "无法从服务器加载", error: error)
         }
     }
 
     func loadServerHeadersIntoOverrides() async {
         let serverHeaders = await AnisetteConfigManager.shared.loadServerHeaders()
         guard !serverHeaders.isEmpty else {
-            showToast(text: "Chưa có dữ liệu từ máy chủ", detailText: "Vui lòng bấm Tải về từ máy chủ trước.")
+            showToast(text: "尚无服务器数据", detailText: "请先点击从服务器下载。")
             return
         }
 
@@ -347,7 +347,7 @@ class AnisetteDataViewModel: ObservableObject {
         }
 
         await save()
-        showToast(text: "Đã áp dụng dữ liệu máy chủ vào cấu hình!")
+        showToast(text: "已将服务器数据应用到配置！")
     }
 
     func showToast(text: String, detailText: String? = nil, error: Error? = nil) {
@@ -392,11 +392,11 @@ struct AnisetteDataView: View {
 
                     if viewModel.viewMode == 0 {
                         VStack(alignment: .leading, spacing: 10) {
-                            sectionHeader("THÔNG TIN TRÌNH KHÁCH CHÍNH", icon: "desktopcomputer")
+                            sectionHeader("主客户端信息", icon: "desktopcomputer")
 
                             cssCard {
                                 headerFieldRow(
-                                    title: "Thông tin Trình khách (Client Info)",
+                                    title: "客户端信息（Client Info）",
                                     headerKey: "X-Mme-Client-Info",
                                     text: $viewModel.clientInfo,
                                     placeholder: AppConstants.Anisette.defaultClientInfo,
@@ -406,7 +406,7 @@ struct AnisetteDataView: View {
                                 divider
 
                                 headerFieldRow(
-                                    title: "Định danh Ứng dụng (User Agent)",
+                                    title: "应用标识（User Agent）",
                                     headerKey: "User-Agent",
                                     text: $viewModel.userAgent,
                                     placeholder: AppConstants.Anisette.defaultUserAgent,
@@ -416,20 +416,20 @@ struct AnisetteDataView: View {
                         }
 
                         VStack(alignment: .leading, spacing: 10) {
-                            sectionHeader("THIẾT BỊ & ĐỊNH DANH", icon: "iphone.gen3")
+                            sectionHeader("设备与标识", icon: "iphone.gen3")
 
                             cssCard {
                                 headerFieldRow(
-                                    title: "Mã định danh Thiết bị (Device UUID)",
+                                    title: "设备标识符（Device UUID）",
                                     headerKey: "X-Mme-Device-Id",
                                     text: $viewModel.customDeviceID,
-                                    placeholder: "UUID thiết bị do hệ thống tự tạo"
+                                    placeholder: "系统自动生成的设备 UUID"
                                 )
 
                                 divider
 
                                 headerFieldRow(
-                                    title: "ID Người dùng Cục bộ (Local User ID)",
+                                    title: "本地用户 ID（Local User ID）",
                                     headerKey: "X-Apple-I-MD-LU",
                                     text: $viewModel.customLocalUserID,
                                     placeholder: "0"
@@ -438,7 +438,7 @@ struct AnisetteDataView: View {
                                 divider
 
                                 headerFieldRow(
-                                    title: "Số Sê-ri Thiết bị (Serial Number)",
+                                    title: "设备序列号（Serial Number）",
                                     headerKey: "X-Apple-I-SRL-NO",
                                     text: $viewModel.customSerialNumber,
                                     placeholder: AppConstants.Anisette.defaultDeviceSerialNumber
@@ -447,7 +447,7 @@ struct AnisetteDataView: View {
                                 divider
 
                                 headerFieldRow(
-                                    title: "Thông tin Định tuyến (Routing Info)",
+                                    title: "路由信息（Routing Info）",
                                     headerKey: "X-Apple-I-MD-RINFO",
                                     text: $viewModel.customRoutingInfo,
                                     placeholder: "17106176"
@@ -456,11 +456,11 @@ struct AnisetteDataView: View {
                         }
 
                         VStack(alignment: .leading, spacing: 10) {
-                            sectionHeader("MÔI TRƯỜNG & VÙNG ĐỊA LÝ", icon: "globe.asia.australia.fill")
+                            sectionHeader("环境与地区", icon: "globe.asia.australia.fill")
 
                             cssCard {
                                 headerFieldRow(
-                                    title: "Ngôn ngữ & Khu vực (Locale)",
+                                    title: "语言与地区（Locale）",
                                     headerKey: "X-Apple-Locale",
                                     text: $viewModel.customLocale,
                                     placeholder: "en_US"
@@ -469,39 +469,39 @@ struct AnisetteDataView: View {
                                 divider
 
                                 headerFieldRow(
-                                    title: "Múi giờ Hệ thống (Time Zone)",
+                                    title: "系统时区（Time Zone）",
                                     headerKey: "X-Apple-I-TimeZone",
                                     text: $viewModel.customTimeZone,
-                                    placeholder: "VD: UTC, Asia/Ho_Chi_Minh",
+                                    placeholder: "例如：UTC、Asia/Ho_Chi_Minh",
                                     autocapitalization: .allCharacters
                                 )
                             }
                         }
 
                         VStack(alignment: .leading, spacing: 10) {
-                            sectionHeader("MÃ BẢO MẬT ĐỘNG (TỰ ĐỘNG TÍNH TOÁN)", icon: "key.shield.fill")
+                            sectionHeader("动态安全码（自动计算）", icon: "key.shield.fill")
 
                             cssCard {
                                 infoTokenRow(
-                                    title: "Mật khẩu Một lần (OTP)",
+                                    title: "一次性密码（OTP）",
                                     headerKey: "X-Apple-I-MD",
-                                    subtitle: "Mã băm HMAC được bộ máy ADI tự động tính toán riêng cho mỗi yêu cầu"
+                                    subtitle: "ADI 引擎会为每个请求单独自动计算 HMAC 哈希"
                                 )
 
                                 divider
 
                                 infoTokenRow(
-                                    title: "Mã định danh Máy (Machine ID)",
+                                    title: "机器标识符（Machine ID）",
                                     headerKey: "X-Apple-I-MD-M",
-                                    subtitle: "Định danh phần cứng được trích xuất từ tệp adi.pb và thông tin thiết bị"
+                                    subtitle: "从 adi.pb 文件和设备信息中提取的硬件标识"
                                 )
 
                                 divider
 
                                 infoTokenRow(
-                                    title: "Thời gian Trình khách (Client Time)",
+                                    title: "客户端时间（Client Time）",
                                     headerKey: "X-Apple-I-Client-Time",
-                                    subtitle: "Mốc thời gian chuẩn ISO8601 UTC khớp với thời điểm khởi tạo mã OTP"
+                                    subtitle: "与 OTP 生成时间一致的 ISO8601 UTC 时间戳"
                                 )
                             }
                         }
@@ -513,7 +513,7 @@ struct AnisetteDataView: View {
                         } label: {
                             HStack {
                                 Spacer()
-                                Label("Lưu Cấu Hình Tùy Chỉnh", systemImage: "checkmark.circle.fill")
+                                Label("保存自定义配置", systemImage: "checkmark.circle.fill")
                                     .font(.system(size: 16, weight: .bold))
                                     .foregroundColor(.white)
                                 Spacer()
@@ -535,7 +535,7 @@ struct AnisetteDataView: View {
 
                     } else {
                         VStack(alignment: .leading, spacing: 10) {
-                            sectionHeader("DỮ LIỆU CẤU HÌNH JSON THÔ", icon: "curlybraces.square.fill")
+                            sectionHeader("原始 JSON 配置数据", icon: "curlybraces.square.fill")
 
                             cssCard {
                                 VStack(spacing: 14) {
@@ -548,7 +548,7 @@ struct AnisetteDataView: View {
                                     } label: {
                                         HStack {
                                             Spacer()
-                                            Label("Lưu Mã JSON", systemImage: "square.and.arrow.down.fill")
+                                            Label("保存 JSON", systemImage: "square.and.arrow.down.fill")
                                                 .font(.system(size: 16, weight: .bold))
                                                 .foregroundColor(.white)
                                             Spacer()
@@ -575,7 +575,7 @@ struct AnisetteDataView: View {
 
                     if !UserDefaults.standard.useOnDeviceAnisette {
                         VStack(alignment: .leading, spacing: 10) {
-                            sectionHeader("ĐỒNG BỘ TỪ MÁY CHỦ ANISETTE", icon: "server.rack")
+                            sectionHeader("从 ANISETTE 服务器同步", icon: "server.rack")
 
                             cssCard {
                                 DisclosureGroup(isExpanded: $showingServerHeaders) {
@@ -583,7 +583,7 @@ struct AnisetteDataView: View {
                                         divider.padding(.horizontal, -16)
 
                                         HStack {
-                                            Text("Máy chủ: \(URL(string: UserDefaults.standard.menuAnisetteURL)?.host ?? "Đang hoạt động")")
+                                            Text("服务器：\(URL(string: UserDefaults.standard.menuAnisetteURL)?.host ?? "运行中")")
                                                 .font(.system(size: 13.5, weight: .bold))
                                                 .foregroundColor(AnisetteCSSTheme.purple)
                                             Spacer()
@@ -598,7 +598,7 @@ struct AnisetteDataView: View {
                                             } label: {
                                                 HStack(spacing: 5) {
                                                     Image(systemName: isCopiedServer ? "checkmark" : "doc.on.doc")
-                                                    Text(isCopiedServer ? "Đã chép" : "Sao chép")
+                                                    Text(isCopiedServer ? "已复制" : "复制")
                                                 }
                                                 .font(.system(size: 13, weight: .bold))
                                                 .foregroundColor(isCopiedServer ? AnisetteCSSTheme.green : AnisetteCSSTheme.blue)
@@ -630,7 +630,7 @@ struct AnisetteDataView: View {
                                         } label: {
                                             HStack {
                                                 Spacer()
-                                                Label("Áp Dụng Vào Cấu Hình Hiện Tại", systemImage: "square.and.arrow.down.on.square")
+                                                Label("应用到当前配置", systemImage: "square.and.arrow.down.on.square")
                                                     .font(.system(size: 15, weight: .bold))
                                                     .foregroundColor(.white)
                                                 Spacer()
@@ -645,7 +645,7 @@ struct AnisetteDataView: View {
                                     .padding(.top, 10)
                                 } label: {
                                     HStack {
-                                        Label("Đồng bộ cấu hình máy chủ", systemImage: "network")
+                                        Label("同步服务器配置", systemImage: "network")
                                             .font(.system(size: 15.5, weight: .bold))
                                             .foregroundColor(AnisetteCSSTheme.pureBlack)
                                         Spacer()
@@ -657,7 +657,7 @@ struct AnisetteDataView: View {
                                         } label: {
                                             HStack(spacing: 5) {
                                                 Image(systemName: "arrow.clockwise")
-                                                Text("Tải về")
+                                                Text("下载")
                                             }
                                             .font(.system(size: 13, weight: .bold))
                                             .foregroundColor(AnisetteCSSTheme.blue)
@@ -681,7 +681,7 @@ struct AnisetteDataView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 10) {
-                        sectionHeader("QUẢN LÝ & KHÔI PHỤC CẤU HÌNH", icon: "folder.fill.badge.gearshape")
+                        sectionHeader("配置管理与恢复", icon: "folder.fill.badge.gearshape")
 
                         cssCard {
                             SwiftUI.Button {
@@ -691,7 +691,7 @@ struct AnisetteDataView: View {
                                 if let topVC = UIApplication.shared.topViewController() {
                                     TVWebFileTransferManager.shared.startImport(
                                         acceptedExtensions: ["json"],
-                                        title: "Nhập tệp JSON Cấu hình Anisette",
+                                        title: "导入 Anisette 配置 JSON 文件",
                                         presentingVC: topVC
                                     ) { fileURL in
                                         guard let fileURL = fileURL else { return }
@@ -703,7 +703,7 @@ struct AnisetteDataView: View {
                                 #endif
                             } label: {
                                 HStack {
-                                    Label("Nhập cấu hình từ tệp JSON", systemImage: "square.and.arrow.down")
+                                    Label("从 JSON 文件导入配置", systemImage: "square.and.arrow.down")
                                         .font(.system(size: 15.5, weight: .bold))
                                         .foregroundColor(AnisetteCSSTheme.pureBlack)
                                     Spacer()
@@ -732,7 +732,7 @@ struct AnisetteDataView: View {
                                 }
                             } label: {
                                 HStack {
-                                    Label("Xuất cấu hình ra tệp JSON", systemImage: "square.and.arrow.up")
+                                    Label("将配置导出为 JSON 文件", systemImage: "square.and.arrow.up")
                                         .font(.system(size: 15.5, weight: .bold))
                                         .foregroundColor(AnisetteCSSTheme.pureBlack)
                                     Spacer()
@@ -757,7 +757,7 @@ struct AnisetteDataView: View {
                                 showingResetAlert = true
                             } label: {
                                 HStack {
-                                    Label("Khôi phục về Mặc định", systemImage: "arrow.circlepath")
+                                    Label("恢复默认", systemImage: "arrow.circlepath")
                                         .font(.system(size: 15.5, weight: .bold))
                                         .foregroundColor(AnisetteCSSTheme.danger)
                                     Spacer()
@@ -767,15 +767,15 @@ struct AnisetteDataView: View {
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(AnisetteBounceButtonStyle())
-                            .alert("Khôi phục về Mặc định?", isPresented: $showingResetAlert) {
-                                SwiftUI.Button("Khôi phục", role: .destructive) {
+                            .alert("恢复默认？", isPresented: $showingResetAlert) {
+                                SwiftUI.Button("恢复", role: .destructive) {
                                     Task {
                                         await viewModel.reset()
                                     }
                                 }
-                                SwiftUI.Button("Hủy", role: .cancel) {}
+                                SwiftUI.Button("取消", role: .cancel) {}
                             } message: {
-                                Text("Thao tác này sẽ đặt lại toàn bộ thông số cấu hình Anisette Client về giá trị khuyến nghị ban đầu.")
+                                Text("此操作会将 Anisette 客户端的全部配置参数重置为初始推荐值。")
                             }
                         }
                     }
@@ -796,7 +796,7 @@ struct AnisetteDataView: View {
         .overlay(
             Group {
                 if viewModel.isLoading {
-                    ProgressView("Đang xử lý...")
+                    ProgressView("正在处理...")
                         .font(.system(size: 14, weight: .bold))
                         .foregroundColor(AnisetteCSSTheme.blue)
                         .padding(22)
@@ -826,7 +826,7 @@ struct AnisetteDataView: View {
                     }
                 }
             case .failure(let error):
-                viewModel.showToast(text: "Không thể chọn tệp", error: error)
+                viewModel.showToast(text: "无法选择文件", error: error)
             }
         }
         #endif
@@ -859,13 +859,13 @@ struct AnisetteDataView: View {
                             .foregroundColor(.white)
                     }
 
-                    Text("Cấu Hình Anisette")
+                    Text("Anisette 配置")
                         .font(.system(size: 22, weight: .heavy, design: .rounded))
                         .foregroundColor(.white)
                         .shadow(color: Color.black.opacity(0.28), radius: 4, x: 0, y: 2)
                 }
 
-                Text("Tùy chỉnh định danh thiết bị & đồng bộ thông số xác thực ID Apple")
+                Text("自定义设备标识并同步 Apple ID 验证参数")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(.white.opacity(0.96))
                     .multilineTextAlignment(.center)
@@ -894,8 +894,8 @@ struct AnisetteDataView: View {
 
     private var modeSwitcher: some View {
         HStack(spacing: 8) {
-            modeTabButton(title: "Giao diện Tương tác", icon: "slider.horizontal.3", tag: 0)
-            modeTabButton(title: "Mã JSON Thô", icon: "curlybraces", tag: 1)
+            modeTabButton(title: "交互界面", icon: "slider.horizontal.3", tag: 0)
+            modeTabButton(title: "原始 JSON", icon: "curlybraces", tag: 1)
         }
         .padding(6)
         .background(AnisetteCSSTheme.cardBackground)

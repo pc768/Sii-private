@@ -36,7 +36,7 @@ struct IntentError: Error, LocalizedError, CustomLocalizedStringResourceConverti
         let cleaned = message
             .replacingOccurrences(of: "\0", with: "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        self.message = cleaned.isEmpty ? "Đã xảy ra lỗi không xác định khi làm mới ứng dụng." : cleaned
+        self.message = cleaned.isEmpty ? "刷新应用时发生未知错误。" : cleaned
         self.errorCode = code
     }
 
@@ -68,7 +68,7 @@ struct IntentError: Error, LocalizedError, CustomLocalizedStringResourceConverti
 
         if text.isEmpty
         {
-            text = "\(nsError.domain) (Mã lỗi \(nsError.code))"
+            text = "\(nsError.domain)（错误码 \(nsError.code)）"
         }
 
         text = text.replacingOccurrences(of: "\0", with: "")
@@ -510,24 +510,24 @@ private enum ShortcutRefreshAuditRecorder
     {
         var result = text
         let phraseReplacements: [(String, String)] = [
-            ("The operation couldn’t be completed.", "Thao tác không thể hoàn tất."),
-            ("The operation couldn't be completed.", "Thao tác không thể hoàn tất."),
-            ("Could not connect to server.", "Không thể kết nối tới máy chủ."),
-            ("The Internet connection appears to be offline.", "Kết nối mạng có vẻ đang bị ngắt."),
-            ("A server with the specified hostname could not be found.", "Không tìm thấy máy chủ với tên miền được chỉ định."),
-            ("The request timed out.", "Yêu cầu kết nối đã quá thời gian chờ (Timeout)."),
-            ("Make sure you are connected to Wi-Fi and your VPN/StosVPN/LocalDevVPN is enabled.", "Hãy đảm bảo bạn đã kết nối LocalDevVPN (StosVPN) hoặc Wi-Fi."),
-            ("Unable to connect to device.", "Không thể kết nối với thiết bị. Hãy kiểm tra lại LocalDevVPN hoặc tệp Pairing."),
-            ("Invalid pairing file", "Tệp ghép đôi (Pairing file) không hợp lệ hoặc đã hết hạn"),
-            ("No pairing file found", "Không tìm thấy tệp ghép đôi (Pairing file)"),
-            ("Your session has expired. Please sign in again.", "Phiên đăng nhập ID Apple đã hết hạn. Vui lòng đăng nhập lại."),
-            ("Maximum number of App IDs reached", "Đã đạt giới hạn tối đa 10 App ID của tài khoản Apple miễn phí"),
-            ("You cannot activate more than 3 apps", "Tài khoản miễn phí không thể kích hoạt quá 3 ứng dụng cùng lúc"),
-            ("The app is invalid.", "Tệp ứng dụng (.ipa) không hợp lệ hoặc bị hỏng."),
-            ("Failed to verify code signature", "Xác thực chữ ký số (Code Signature) thất bại"),
-            ("Certificate has been revoked", "Chứng chỉ phát triển đã bị thu hồi (Revoked)"),
-            ("Anisette error", "Lỗi máy chủ xác thực Anisette"),
-            ("Failed to fetch Anisette data", "Không thể lấy dữ liệu xác thực Anisette")
+            ("The operation couldn’t be completed.", "无法完成此操作。"),
+            ("The operation couldn't be completed.", "无法完成此操作。"),
+            ("Could not connect to server.", "无法连接到服务器。"),
+            ("The Internet connection appears to be offline.", "网络连接似乎已断开。"),
+            ("A server with the specified hostname could not be found.", "找不到指定主机名的服务器。"),
+            ("The request timed out.", "连接请求超时（Timeout）。"),
+            ("Make sure you are connected to Wi-Fi and your VPN/StosVPN/LocalDevVPN is enabled.", "请确保已连接 LocalDevVPN（StosVPN）或 Wi-Fi。"),
+            ("Unable to connect to device.", "无法连接到设备。请检查 LocalDevVPN 或配对文件。"),
+            ("Invalid pairing file", "配对文件无效或已过期"),
+            ("No pairing file found", "找不到配对文件"),
+            ("Your session has expired. Please sign in again.", "Apple ID 登录会话已过期，请重新登录。"),
+            ("Maximum number of App IDs reached", "已达到免费 Apple 账户最多 10 个 App ID 的上限"),
+            ("You cannot activate more than 3 apps", "免费账户无法同时激活超过 3 个应用"),
+            ("The app is invalid.", "应用文件（.ipa）无效或已损坏。"),
+            ("Failed to verify code signature", "代码签名验证失败"),
+            ("Certificate has been revoked", "开发证书已被吊销（Revoked）"),
+            ("Anisette error", "Anisette 验证服务器出错"),
+            ("Failed to fetch Anisette data", "无法获取 Anisette 验证数据")
         ]
 
         for (en, vi) in phraseReplacements
@@ -556,7 +556,7 @@ private enum ShortcutRefreshAuditRecorder
 
         if error is CancellationError || (error as NSError).domain.contains("CancellationError")
         {
-            let cleanDesc = "Tác vụ làm mới ứng dụng dưới nền đã chạm giới hạn thời gian an toàn của iOS. Hãy kiểm tra sóng 4G/Wi-Fi hoặc kết nối LocalDevVPN rồi thử lại."
+            let cleanDesc = "后台刷新应用任务已达到 iOS 安全时间上限。请检查 4G/Wi-Fi 信号或 LocalDevVPN 连接后重试。"
             return FormattedFailureInfo(
                 domain: Self.customErrorDomain,
                 code: 2005,
@@ -588,7 +588,7 @@ private enum ShortcutRefreshAuditRecorder
         }
         if rawDesc.isEmpty
         {
-            rawDesc = "Thao tác gia hạn ứng dụng không thành công (\(domain) \(code))."
+            rawDesc = "应用续签失败（\(domain) \(code)）。"
         }
 
         let viDesc = translateToVietnamese(rawDesc)
@@ -977,9 +977,9 @@ private enum ShortcutRefreshAuditRecorder
 
         let content = UNMutableNotificationContent()
         if let appName, !appName.isEmpty {
-            content.title = "⚠️ Lỗi làm mới \(appName)"
+            content.title = "⚠️ 刷新 \(appName) 出错"
         } else {
-            content.title = "⚠️ Làm mới ứng dụng thất bại"
+            content.title = "⚠️ 刷新应用失败"
         }
         content.body = body
         content.sound = .default
@@ -1140,7 +1140,7 @@ struct RefreshAllAppsIntent: AppIntent, CustomIntentMigratedAppIntent, Predictab
                 defaults.removeObject(forKey: Self.stage1StagedTimestampKey)
                 CellularRefreshManager.shared.stagedBatches = []
                 CellularRefreshManager.shared.isShortcutTwoStageMode = false
-                debugLog("[RefreshAllAppsIntent] Giai đoạn 1 vừa báo lỗi trước đó, bỏ qua lượt gọi 2 để Phím tắt bật lại 4G/Wi-Fi và tắt VPN ngay.")
+                debugLog("[RefreshAllAppsIntent] 第 1 阶段此前已报错，跳过第 2 次调用，以便快捷指令立即重新开启 4G/Wi-Fi 并关闭 VPN。")
                 self.markProgressCompleted()
                 return .result()
             }
@@ -1154,7 +1154,7 @@ struct RefreshAllAppsIntent: AppIntent, CustomIntentMigratedAppIntent, Predictab
                 if !snap.usesWifi && !snap.usesCellular
                 {
                     defaults.removeObject(forKey: Self.stage1NoStageCompleteTimestampKey)
-                    debugLog("[RefreshAllAppsIntent] Lượt 1 đã hoàn tất không có gói chờ tiêm, bỏ qua lượt gọi offline thứ 2.")
+                    debugLog("[RefreshAllAppsIntent] 第 1 次调用已完成且没有待注入的包，跳过第 2 次离线调用。")
                     self.markProgressCompleted()
                     return .result()
                 }
@@ -1204,7 +1204,7 @@ struct RefreshAllAppsIntent: AppIntent, CustomIntentMigratedAppIntent, Predictab
             await ShortcutRefreshAuditRecorder.recordFailureAndNotify(error: error, since: runStartDate)
 
             let cleanError = IntentError(error)
-            debugLog("[RefreshAllAppsIntent] Đã ghi lỗi & bắn thông báo an toàn để Phím tắt chạy tiếp tới cuối (Bật 4G/Wi-Fi & Tắt VPN): \(cleanError.message)")
+            debugLog("[RefreshAllAppsIntent] 已记录错误并发送安全通知，以便快捷指令继续运行到最后（开启 4G/Wi-Fi 并关闭 VPN）：\(cleanError.message)")
         }
 
         self.markProgressCompleted()
@@ -1249,7 +1249,7 @@ private extension RefreshAllAppsIntent
                 lease.invalidate()
                 gate.resumeOnce(
                     throwing: IntentError(
-                        message: "Quá thời gian tiêm chứng chỉ ở Giai đoạn 2. Hãy kiểm tra LocalDevVPN đã được kết nối ổn định và tệp ghép đôi (Pairing file) còn hiệu lực.",
+                        message: "第 2 阶段注入证书超时。请检查 LocalDevVPN 是否已稳定连接，且配对文件仍然有效。",
                         code: 2002
                     )
                 )
@@ -1274,7 +1274,7 @@ private extension RefreshAllAppsIntent
             }
         } onCancel: {
             lease.invalidate()
-            gate.resumeOnce(throwing: IntentError(message: "Tác vụ tiêm chứng chỉ ở Giai đoạn 2 đã bị hủy giữa chừng.", code: 2005))
+            gate.resumeOnce(throwing: IntentError(message: "第 2 阶段注入证书任务已被中途取消。", code: 2005))
             workerTask.cancel()
             timeoutTask.cancel()
         }
@@ -1316,7 +1316,7 @@ private extension RefreshAllAppsIntent
                     // Màn hình đang khóa: Chốt thông báo lỗi TRƯỚC khi hủy operation để không bị Swift.CancellationError cướp chỗ
                     gate.resumeOnce(
                         throwing: IntentError(
-                            message: "Quá thời gian tải chứng chỉ dưới nền khi màn hình đang khóa do mạng di động phản hồi chậm. Vui lòng thử lại khi sóng 4G/Wi-Fi ổn định hơn.",
+                            message: "锁屏时因移动网络响应缓慢，后台下载证书超时。请在 4G/Wi-Fi 信号更稳定时重试。",
                             code: 2003
                         )
                     )
@@ -1341,7 +1341,7 @@ private extension RefreshAllAppsIntent
                 gate.install(continuation)
             }
         } onCancel: {
-            gate.resumeOnce(throwing: IntentError(message: "Tác vụ làm mới ứng dụng đã bị hủy giữa chừng.", code: 2005))
+            gate.resumeOnce(throwing: IntentError(message: "刷新应用任务已被中途取消。", code: 2005))
             Task {
                 await self.operationActor.operation?.cancel()
             }
@@ -1380,7 +1380,7 @@ private extension RefreshAllAppsIntent
         if !settleSnapshot.usesWifi && !settleSnapshot.tunnels.hasAnyActiveTunnel
         {
             throw IntentError(
-                message: "Chưa phát hiện kết nối LocalDevVPN (StosVPN) ở Giai đoạn 2. Hãy đảm bảo bước \"Kết nối vào LocalDevVPN\" trong Phím tắt hoạt động bình thường.",
+                message: "第 2 阶段未检测到 LocalDevVPN（StosVPN）连接。请确保快捷指令中的“连接 LocalDevVPN”步骤正常运行。",
                 code: 2001
             )
         }
@@ -1454,7 +1454,7 @@ private extension RefreshAllAppsIntent
         if !routeSnapshot.isSatisfied
         {
             throw IntentError(
-                message: "Không có kết nối Internet (Dữ liệu di động 4G hoặc Wi-Fi chưa sẵn sàng) để tải chứng chỉ gia hạn.",
+                message: "没有互联网连接（4G 移动数据或 Wi-Fi 尚未就绪），无法下载续签证书。",
                 code: 2006
             )
         }

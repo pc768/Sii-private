@@ -248,7 +248,7 @@ struct CertificatesView: View {
             
             if viewModel.isLoading { LoadingOverlay() }
         }
-        .navigationTitle("Chứng chỉ")
+        .navigationTitle("证书")
         #if !os(tvOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -260,7 +260,7 @@ struct CertificatesView: View {
                     Image(systemName: viewModel.isGlobalHideActive ? "eye.slash" : "eye")
                         .foregroundColor(CertCSSTheme.blue)
                 }
-                .accessibilityLabel("Ẩn/Hiện thông tin nhạy cảm")
+                .accessibilityLabel("隐藏/显示敏感信息")
                 
                 SwiftUI.Button {
                     showCreateSheet = true
@@ -268,7 +268,7 @@ struct CertificatesView: View {
                     Image(systemName: "plus")
                         .foregroundColor(viewModel.team == nil ? Color.gray : CertCSSTheme.blue)
                 }
-                .accessibilityLabel("Tạo chứng chỉ")
+                .accessibilityLabel("创建证书")
                 .disabled(viewModel.team == nil)
                 
                 SwiftUI.Button {
@@ -277,7 +277,7 @@ struct CertificatesView: View {
                     Image(systemName: "square.and.arrow.down")
                         .foregroundColor(CertCSSTheme.purple)
                 }
-                .accessibilityLabel("Nhập chứng chỉ")
+                .accessibilityLabel("导入证书")
             }
         }
         .onAppear {
@@ -285,10 +285,10 @@ struct CertificatesView: View {
             hasInitialLoaded = true
             viewModel.loadCertificates(presentingViewController: nil)
         }
-        .alert("Đã xảy ra lỗi", isPresented: $viewModel.showErrorAlert) {
-            SwiftUI.Button("Đóng", role: .cancel) { viewModel.errorMessage = nil }
+        .alert("发生错误", isPresented: $viewModel.showErrorAlert) {
+            SwiftUI.Button("关闭", role: .cancel) { viewModel.errorMessage = nil }
         } message: {
-            Text(viewModel.errorMessage ?? "Đã xảy ra lỗi không xác định.")
+            Text(viewModel.errorMessage ?? "发生未知错误。")
         }
         .sheet(isPresented: $showCreateSheet) {
             CreateCertificateSheetView(
@@ -298,40 +298,40 @@ struct CertificatesView: View {
             )
             .preferredColorScheme(CertCSSTheme.savedColorScheme)
         }
-        .alert("Hủy kích hoạt chứng chỉ", isPresented: $showDeactivateConfirmation) {
-            SwiftUI.Button("Hủy kích hoạt", role: .destructive) { viewModel.deactivateActiveCertificate() }
-            SwiftUI.Button("Hủy", role: .cancel) {}
+        .alert("停用证书", isPresented: $showDeactivateConfirmation) {
+            SwiftUI.Button("停用", role: .destructive) { viewModel.deactivateActiveCertificate() }
+            SwiftUI.Button("取消", role: .cancel) {}
         } message: {
-            Text("Bạn có chắc chắn muốn hủy kích hoạt chứng chỉ ký ứng dụng đang dùng trên thiết bị này không?")
+            Text("确定要停用此设备上正在使用的应用签名证书吗？")
         }
-        .alert("Xóa chứng chỉ", isPresented: $showDeleteConfirmation) {
-            SwiftUI.Button("Xóa", role: .destructive) {
+        .alert("删除证书", isPresented: $showDeleteConfirmation) {
+            SwiftUI.Button("删除", role: .destructive) {
                 if let cert = certificateToDelete { viewModel.deleteCertificate(cert) }
             }
-            SwiftUI.Button("Hủy", role: .cancel) {}
+            SwiftUI.Button("取消", role: .cancel) {}
         } message: {
-            Text("Bạn có chắc chắn muốn xóa chứng chỉ này khỏi bộ nhớ cục bộ của thiết bị không?")
+            Text("确定要从设备本地存储中删除此证书吗？")
         }
-        .alert("Mật khẩu giải mã chứng chỉ", isPresented: $viewModel.showPasswordPromptForImport) {
-            SecureField("Nhập mật khẩu...", text: $viewModel.importPasswordInput)
-            SwiftUI.Button("Nhập") { viewModel.submitImportPassword() }
-            SwiftUI.Button("Hủy", role: .cancel) { viewModel.cancelImport() }
+        .alert("证书解密密码", isPresented: $viewModel.showPasswordPromptForImport) {
+            SecureField("输入密码...", text: $viewModel.importPasswordInput)
+            SwiftUI.Button("导入") { viewModel.submitImportPassword() }
+            SwiftUI.Button("取消", role: .cancel) { viewModel.cancelImport() }
         } message: {
-            Text("Vui lòng nhập mật khẩu để giải mã tệp chứng chỉ.\n\nTệp: \(viewModel.currentImportFilename)")
+            Text("请输入密码以解密证书文件。\n\n文件：\(viewModel.currentImportFilename)")
         }
-        .alert("Thành công", isPresented: $viewModel.showAlert) {
+        .alert("成功", isPresented: $viewModel.showAlert) {
             SwiftUI.Button("OK", role: .cancel) { viewModel.alertMessage = nil }
         } message: {
             Text(viewModel.alertMessage ?? "")
         }
-        .alert("Kết quả nhập chứng chỉ", isPresented: $viewModel.showImportSummary) {
+        .alert("证书导入结果", isPresented: $viewModel.showImportSummary) {
             if viewModel.importFailedCount > 0 {
-                SwiftUI.Button("Xem chi tiết lỗi") {
+                SwiftUI.Button("查看错误详情") {
                     DispatchQueue.main.async {
                         viewModel.showFailuresAlert = true
                     }
                 }
-                SwiftUI.Button("Đóng", role: .cancel) {}
+                SwiftUI.Button("关闭", role: .cancel) {}
             } else {
                 SwiftUI.Button("OK", role: .cancel) {}
             }
@@ -353,13 +353,13 @@ struct CertificatesView: View {
                     }
                     .modifier(ClearListBackgroundModifier())
                 }
-                .navigationTitle("Danh sách lỗi khi nhập")
+                .navigationTitle("导入错误列表")
                 #if !os(tvOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {
                     ToolbarItem(placement: .navigationBarTrailing) {
-                        SwiftUI.Button("Xong") {
+                        SwiftUI.Button("完成") {
                             viewModel.showFailuresAlert = false
                         }
                         .font(.system(size: 15, weight: .bold))
@@ -369,28 +369,28 @@ struct CertificatesView: View {
             }
             .preferredColorScheme(CertCSSTheme.savedColorScheme)
         }
-        .alert("Đặt mật khẩu xuất chứng chỉ", isPresented: $showExportPasswordPrompt) {
-            SecureField("Nhập mật khẩu bảo vệ...", text: $exportPasswordInput)
-            SwiftUI.Button("Xuất (.p12)") {
+        .alert("设置证书导出密码", isPresented: $showExportPasswordPrompt) {
+            SecureField("输入保护密码...", text: $exportPasswordInput)
+            SwiftUI.Button("导出（.p12）") {
                 if let cert = certificateToExport, let signable = viewModel.getSignableCertificate(for: cert.serialNumber) {
                     CertificateExporter.shareP12(signable, password: exportPasswordInput, onShare: { viewModel.shareURL = $0 }) { viewModel.errorMessage = $0 }
                 }
             }
-            SwiftUI.Button("Hủy", role: .cancel) {}
+            SwiftUI.Button("取消", role: .cancel) {}
         } message: {
-            Text("Thiết lập mật khẩu để mã hóa và bảo vệ tệp chứng chỉ .p12 khi xuất ra ngoài.")
+            Text("设置密码，以加密并保护导出的 .p12 证书文件。")
         }
-        .alert("Xóa khóa riêng tư (Private Key)", isPresented: $showClearKeyConfirmation) {
+        .alert("删除私钥（Private Key）", isPresented: $showClearKeyConfirmation) {
             if let cert = certificateToClearKeyFor {
-                SwiftUI.Button("Xóa khóa", role: .destructive) {
+                SwiftUI.Button("删除私钥", role: .destructive) {
                     viewModel.clearPrivateKey(for: cert)
                     certificateToClearKeyFor = nil
                 }
             }
-            SwiftUI.Button("Hủy", role: .cancel) { certificateToClearKeyFor = nil }
+            SwiftUI.Button("取消", role: .cancel) { certificateToClearKeyFor = nil }
         } message: {
             if let cert = certificateToClearKeyFor {
-                Text("Thao tác này sẽ xóa khóa riêng tư (Private Key) đang lưu trên máy của chứng chỉ này.\n\nTên: \(cert.name)\nSố Sê-ri: \(cert.serialNumber)")
+                Text("此操作将删除此证书保存在设备上的私钥（Private Key）。\n\n名称：\(cert.name)\n序列号：\(cert.serialNumber)")
             }
         }
         #if !os(tvOS)
@@ -411,13 +411,13 @@ struct CertificatesView: View {
                         do {
                             viewModel.importPrivateKey(data: try Data(contentsOf: url), for: cert)
                         } catch {
-                            viewModel.errorMessage = "Không thể đọc tệp khóa riêng tư: " + error.localizedDescription
+                            viewModel.errorMessage = "无法读取私钥文件：" + error.localizedDescription
                         }
                     }
                 }
             case .failure(let error):
-                let type = fileImportMode == .certificate ? "tệp chứng chỉ" : "khóa riêng tư"
-                viewModel.errorMessage = "Không thể chọn \(type): " + error.localizedDescription
+                let type = fileImportMode == .certificate ? "证书文件" : "私钥"
+                viewModel.errorMessage = "无法选择\(type)：" + error.localizedDescription
             }
         }
         #endif
@@ -459,7 +459,7 @@ struct CertificatesView: View {
                 HStack(spacing: 5) {
                     Image(systemName: viewModel.isGlobalHideActive ? "eye.slash.fill" : "eye.fill")
                         .font(.system(size: 13, weight: .bold))
-                    Text(viewModel.isGlobalHideActive ? "Đang ẩn" : "Hiển thị")
+                    Text(viewModel.isGlobalHideActive ? "已隐藏" : "显示")
                         .font(.system(size: 12.5, weight: .bold))
                 }
                 .foregroundColor(viewModel.isGlobalHideActive ? CertCSSTheme.purple : CertCSSTheme.blue)
@@ -533,13 +533,13 @@ struct CertificatesView: View {
                             .foregroundColor(.white)
                     }
                     
-                    Text("Quản Lý Chứng Chỉ")
+                    Text("证书管理")
                         .font(.system(size: 22.5, weight: .heavy, design: .rounded))
                         .foregroundColor(CertCSSTheme.white)
                         .shadow(color: Color.black.opacity(0.28), radius: 4, x: 0, y: 2)
                 }
                 
-                Text("Tạo mới, nhập tệp .p12 và quản lý chứng chỉ ký ứng dụng của bạn")
+                Text("创建、导入 .p12 文件并管理您的应用签名证书")
                     .font(.system(size: 13.5, weight: .semibold))
                     .foregroundColor(CertCSSTheme.white.opacity(0.96))
                     .multilineTextAlignment(.center)
@@ -552,7 +552,7 @@ struct CertificatesView: View {
                         HStack(spacing: 5) {
                             Image(systemName: "plus.circle.fill")
                                 .font(.system(size: 13.5, weight: .bold))
-                            Text("Tạo mới")
+                            Text("新建")
                                 .font(.system(size: 12.5, weight: .bold))
                         }
                         .foregroundColor(CertCSSTheme.heroBlue)
@@ -576,7 +576,7 @@ struct CertificatesView: View {
                         HStack(spacing: 5) {
                             Image(systemName: "square.and.arrow.down.fill")
                                 .font(.system(size: 13.5, weight: .bold))
-                            Text("Nhập tệp")
+                            Text("导入文件")
                                 .font(.system(size: 12.5, weight: .bold))
                         }
                         .foregroundColor(CertCSSTheme.white)
@@ -647,15 +647,15 @@ struct CertificatesView: View {
         let contentVC = RevokeAlertViewController()
         
         let alertController = UIAlertController(
-            title: NSLocalizedString("Thu hồi chứng chỉ", comment: ""),
-            message: NSLocalizedString("Bạn có chắc chắn muốn thu hồi chứng chỉ này không? Thao tác này sẽ xóa vĩnh viễn chứng chỉ trên máy chủ của Apple.", comment: ""),
+            title: NSLocalizedString("吊销证书", comment: ""),
+            message: NSLocalizedString("确定要吊销此证书吗？此操作将永久删除 Apple 服务器上的证书。", comment: ""),
             preferredStyle: .alert
         )
         
         alertController.setValue(contentVC, forKey: "contentViewController")
         
-        let cancelAction = UIAlertAction(title: NSLocalizedString("Hủy", comment: ""), style: .cancel, handler: nil)
-        let revokeAction = UIAlertAction(title: NSLocalizedString("Thu hồi", comment: ""), style: .destructive) { _ in
+        let cancelAction = UIAlertAction(title: NSLocalizedString("取消", comment: ""), style: .cancel, handler: nil)
+        let revokeAction = UIAlertAction(title: NSLocalizedString("吊销", comment: ""), style: .destructive) { _ in
             let keepLocal = contentVC.isKeepLocalChecked
             viewModel.revokeCertificate(cert, keepLocal: keepLocal, presentingViewController: presentingViewController)
         }
@@ -675,7 +675,7 @@ struct CertificatesView: View {
         guard let topVC = presentingViewController ?? UIApplication.shared.topViewController() else { return }
         TVWebFileTransferManager.shared.startImport(
             acceptedExtensions: ["der", "key", "pem", "p12"],
-            title: "Nhập khóa riêng tư (.der/.pem)",
+            title: "导入私钥（.der/.pem）",
             presentingVC: topVC
         ) { fileURL in
             guard let fileURL = fileURL else { return }
@@ -683,7 +683,7 @@ struct CertificatesView: View {
                 let data = try Data(contentsOf: fileURL)
                 viewModel.importPrivateKey(data: data, for: cert)
             } catch {
-                viewModel.errorMessage = "Không thể đọc khóa riêng tư: " + error.localizedDescription
+                viewModel.errorMessage = "无法读取私钥：" + error.localizedDescription
             }
             certificateToAddKeyFor = nil
         }
@@ -698,7 +698,7 @@ struct CertificatesView: View {
         guard let topVC = presentingViewController ?? UIApplication.shared.topViewController() else { return }
         TVWebFileTransferManager.shared.startImport(
             acceptedExtensions: ["p12", "der", "pem", "cer", "crt"],
-            title: "Nhập chứng chỉ",
+            title: "导入证书",
             presentingVC: topVC
         ) { fileURL in
             guard let fileURL = fileURL else { return }
@@ -716,7 +716,7 @@ private struct LoadingOverlay: View {
                 ProgressView()
                     .tint(CertCSSTheme.blue)
                     .scaleEffect(1.2)
-                Text("Đang xử lý...")
+                Text("正在处理...")
                     .font(.system(size: 13.5, weight: .bold))
                     .foregroundColor(CertCSSTheme.pureBlack)
             }
@@ -754,23 +754,23 @@ private struct CreateCertificateSheetView: View {
         let lower = raw.lowercased()
 
         if lower == "apple development" {
-            return forMenu ? "Phát triển Apple (Apple Development)" : "Phát triển Apple (Apple Development)"
+            return forMenu ? "Apple 开发（Apple Development）" : "Apple 开发（Apple Development）"
         } else if lower == "apple distribution" {
-            return forMenu ? "Phân phối Apple (Apple Distribution)" : "Phân phối Apple (Apple Distribution)"
+            return forMenu ? "Apple 分发（Apple Distribution）" : "Apple 分发（Apple Distribution）"
         } else if lower.contains("ios app development") || lower == "ios development" {
-            return forMenu ? "Phát triển ứng dụng iOS (iOS Development)" : "Phát triển ứng dụng iOS"
+            return forMenu ? "iOS 应用开发（iOS Development）" : "iOS 应用开发"
         } else if lower.contains("ios distribution") {
-            return forMenu ? "Phân phối iOS (App Store & Ad Hoc)" : "Phân phối iOS (App Store & Ad Hoc)"
+            return forMenu ? "iOS 分发（App Store & Ad Hoc）" : "iOS 分发（App Store & Ad Hoc）"
         } else if lower == "mac development" {
-            return forMenu ? "Phát triển ứng dụng Mac (Mac Development)" : "Phát triển ứng dụng Mac"
+            return forMenu ? "Mac 应用开发（Mac Development）" : "Mac 应用开发"
         } else if lower == "mac app distribution" {
-            return forMenu ? "Phân phối ứng dụng Mac (Mac App Distribution)" : "Phân phối ứng dụng Mac"
+            return forMenu ? "Mac 应用分发（Mac App Distribution）" : "Mac 应用分发"
         } else if lower.contains("mac installer") {
-            return forMenu ? "Bộ cài đặt Mac (Mac Installer Distribution)" : "Phân phối bộ cài đặt Mac"
+            return forMenu ? "Mac 安装程序（Mac Installer Distribution）" : "Mac 安装程序分发"
         } else if lower.contains("developer id application") {
-            return forMenu ? "Ứng dụng Developer ID (Developer ID App)" : "Ứng dụng Developer ID"
+            return forMenu ? "Developer ID 应用（Developer ID App）" : "Developer ID 应用"
         } else if lower.contains("developer id installer") {
-            return forMenu ? "Bộ cài đặt Developer ID" : "Bộ cài đặt Developer ID"
+            return forMenu ? "Developer ID 安装程序" : "Developer ID 安装程序"
         }
 
         return raw
@@ -795,11 +795,11 @@ private struct CreateCertificateSheetView: View {
                                     Image(systemName: "plus.seal.fill")
                                         .font(.system(size: 15, weight: .bold))
                                         .foregroundColor(.white)
-                                    Text("Khởi Tạo Chứng Chỉ Mới")
+                                    Text("创建新证书")
                                         .font(.system(size: 19.5, weight: .heavy, design: .rounded))
                                         .foregroundColor(CertCSSTheme.white)
                                 }
-                                Text("Đăng ký chứng chỉ trực tiếp với máy chủ Apple và lưu khóa riêng tư trên máy")
+                                Text("直接向 Apple 服务器注册证书，并将私钥保存在设备上")
                                     .font(.system(size: 12.5, weight: .semibold))
                                     .foregroundColor(CertCSSTheme.white.opacity(0.95))
                                     .multilineTextAlignment(.center)
@@ -827,7 +827,7 @@ private struct CreateCertificateSheetView: View {
                                             .font(.system(size: 11.5, weight: .heavy))
                                             .foregroundColor(CertCSSTheme.blue)
                                     }
-                                    Text("THÔNG TIN CHỨNG CHỈ")
+                                    Text("证书信息")
                                         .font(.system(size: 13.5, weight: .heavy, design: .rounded))
                                         .foregroundColor(CertCSSTheme.blue)
                                 }
@@ -839,7 +839,7 @@ private struct CreateCertificateSheetView: View {
                             
                             VStack(spacing: 10) {
                                 HStack(spacing: 8) {
-                                    Text("Loại chứng chỉ")
+                                    Text("证书类型")
                                         .font(.system(size: 14.5, weight: .bold))
                                         .foregroundColor(CertCSSTheme.pureBlack)
                                         .layoutPriority(1)
@@ -879,14 +879,14 @@ private struct CreateCertificateSheetView: View {
                                 )
                                 
                                 HStack(spacing: 8) {
-                                    Text("Tên thiết bị")
+                                    Text("设备名称")
                                         .font(.system(size: 14.5, weight: .bold))
                                         .foregroundColor(CertCSSTheme.pureBlack)
                                         .layoutPriority(1)
                                     
                                     Spacer(minLength: 4)
                                     
-                                    TextField("Nhập tên thiết bị...", text: $machineName)
+                                    TextField("输入设备名称...", text: $machineName)
                                         .multilineTextAlignment(.trailing)
                                         .font(.system(size: 13.5, weight: .semibold))
                                         .foregroundColor(CertCSSTheme.purple)
@@ -912,8 +912,8 @@ private struct CreateCertificateSheetView: View {
                             .shadow(color: CertCSSTheme.cardShadow, radius: 14, x: 0, y: 6)
                             
                             Text(isPaidWarningVisible
-                                ? "⚠️ Loại chứng chỉ này yêu cầu Tài khoản Nhà phát triển Apple trả phí (Paid Developer Account)."
-                                : "Chạm vào tên loại chứng chỉ màu tím để đổi loại khác và đặt tên thiết bị dễ nhớ để quản lý.")
+                                ? "⚠️ 此类证书需要付费 Apple 开发者账户（Paid Developer Account）。"
+                                : "点按紫色的证书类型名称可更换类型，并设置一个便于记忆的设备名称以方便管理。")
                                 .font(.system(size: 12.5, weight: .semibold))
                                 .foregroundColor(isPaidWarningVisible ? CertCSSTheme.magenta : CertCSSTheme.subText)
                                 .padding(.horizontal, 4)
@@ -923,20 +923,20 @@ private struct CreateCertificateSheetView: View {
                     .padding(16)
                 }
             }
-            .navigationTitle("Tạo chứng chỉ mới")
+            .navigationTitle("创建新证书")
             #if !os(tvOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    SwiftUI.Button("Hủy") {
+                    SwiftUI.Button("取消") {
                         isPresented = false
                     }
                     .font(.system(size: 15, weight: .bold))
                     .foregroundColor(CertCSSTheme.magenta)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    SwiftUI.Button("Tạo ngay") {
+                    SwiftUI.Button("立即创建") {
                         let name = machineName.trimmingCharacters(in: .whitespacesAndNewlines)
                         guard !name.isEmpty else { return }
                         isPresented = false

@@ -307,7 +307,7 @@ final class PipelineRunner: Sendable
                         for: group,
                         phase: .systemPush,
                         stepName: "injectBatchProfiles",
-                        appName: "Làm mới (\(orderedBatches.count) ứng dụng)",
+                        appName: "刷新（\(orderedBatches.count) 个应用）",
                         error: error
                     )
                     group.error = OperationError.cancelled

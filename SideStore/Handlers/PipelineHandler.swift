@@ -217,14 +217,14 @@ private struct SmartBundleIDCenterModalView: SwiftUI.View {
                                     .font(.system(size: 13.5, weight: .bold))
                                     .foregroundColor(.white)
                             }
-                            SwiftUI.Text(appName.isEmpty ? "Chọn Định Danh (App ID)" : "Cài đặt: \(appName)")
+                            SwiftUI.Text(appName.isEmpty ? "选择标识符（App ID）" : "安装：\(appName)")
                                 .font(.system(size: 17, weight: .heavy, design: .rounded))
                                 .foregroundColor(.white)
                                 .lineLimit(1)
                                 .shadow(color: SwiftUI.Color.black.opacity(0.25), radius: 3, x: 0, y: 2)
                         }
 
-                        SwiftUI.Text("Tự động gộp mọi tiện ích mở rộng vào 1 ID chính duy nhất")
+                        SwiftUI.Text("自动将所有扩展合并到同一个主 ID")
                             .font(.system(size: 12.2, weight: .semibold))
                             .foregroundColor(SwiftUI.Color.white.opacity(0.96))
                             .multilineTextAlignment(.center)
@@ -256,7 +256,7 @@ private struct SmartBundleIDCenterModalView: SwiftUI.View {
                             }
 
                             VStack(alignment: .leading, spacing: 2.5) {
-                                SwiftUI.Text("Dùng ID gốc của IPA")
+                                SwiftUI.Text("使用 IPA 的原始 ID")
                                     .font(.system(size: 14.5, weight: .bold))
                                     .foregroundColor(PipelineCSSTheme.suiPureBlack)
 
@@ -295,7 +295,7 @@ private struct SmartBundleIDCenterModalView: SwiftUI.View {
                                     .font(.system(size: 12, weight: .bold))
                                     .foregroundColor(PipelineCSSTheme.suiGreen)
                             }
-                            SwiftUI.Text("Dùng lại ID cũ")
+                            SwiftUI.Text("复用旧 ID")
                                 .font(.system(size: 13.5, weight: .heavy, design: .rounded))
                                 .foregroundColor(PipelineCSSTheme.suiGreen)
                             Spacer()
@@ -306,7 +306,7 @@ private struct SmartBundleIDCenterModalView: SwiftUI.View {
                                 SwiftUI.Image(systemName: "info.circle.fill")
                                     .font(.system(size: 14))
                                     .foregroundColor(PipelineCSSTheme.suiSecondary)
-                                SwiftUI.Text("Hiện không có ID cũ nào rảnh rỗi ngoài các ứng dụng đang hoạt động.")
+                                SwiftUI.Text("目前除正在使用的应用外，没有空闲的旧 ID。")
                                     .font(.system(size: 12, weight: .semibold))
                                     .foregroundColor(PipelineCSSTheme.suiPureBlack)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -404,7 +404,7 @@ private struct SmartBundleIDCenterModalView: SwiftUI.View {
                                     .font(.system(size: 11.5, weight: .bold))
                                     .foregroundColor(PipelineCSSTheme.suiOrange)
                             }
-                            SwiftUI.Text("Cài đè lên App")
+                            SwiftUI.Text("覆盖安装到应用")
                                 .font(.system(size: 13.5, weight: .heavy, design: .rounded))
                                 .foregroundColor(PipelineCSSTheme.suiOrange)
                             Spacer()
@@ -415,7 +415,7 @@ private struct SmartBundleIDCenterModalView: SwiftUI.View {
                                 SwiftUI.Image(systemName: "info.circle.fill")
                                     .font(.system(size: 14))
                                     .foregroundColor(PipelineCSSTheme.suiSecondary)
-                                SwiftUI.Text("Chưa có ứng dụng nào trên máy có thể cài đè.")
+                                SwiftUI.Text("设备上没有可覆盖安装的应用。")
                                     .font(.system(size: 12, weight: .semibold))
                                     .foregroundColor(PipelineCSSTheme.suiPureBlack)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -471,7 +471,7 @@ private struct SmartBundleIDCenterModalView: SwiftUI.View {
                                                 .frame(maxWidth: .infinity, alignment: .leading)
 
                                                 VStack(alignment: .trailing, spacing: 2) {
-                                                    SwiftUI.Text("Cài đè")
+                                                    SwiftUI.Text("覆盖安装")
                                                         .font(.system(size: 10, weight: .bold))
                                                         .foregroundColor(PipelineCSSTheme.suiOrange)
                                                         .padding(.horizontal, 5.5)
@@ -522,7 +522,7 @@ private struct SmartBundleIDCenterModalView: SwiftUI.View {
                                 SwiftUI.Image(systemName: "pencil.and.outline")
                                     .font(.system(size: 13.5, weight: .bold))
                                     .foregroundColor(PipelineCSSTheme.suiSecondary)
-                                SwiftUI.Text("Tự nhập Bundle ID tùy chỉnh khác")
+                                SwiftUI.Text("手动输入其他自定义 Bundle ID")
                                     .font(.system(size: 13, weight: .bold))
                                     .foregroundColor(PipelineCSSTheme.suiPureBlack)
                                 Spacer()
@@ -563,7 +563,7 @@ private struct SmartBundleIDCenterModalView: SwiftUI.View {
                                     let sanitized = InfoPlistParser.sanitizeBundleID(rawID)
                                     onComplete((sanitized.isEmpty ? initialBundleID : sanitized, true))
                                 } label: {
-                                    SwiftUI.Text("Bắt đầu Cài Đặt")
+                                    SwiftUI.Text("开始安装")
                                         .font(.system(size: 13.5, weight: .bold))
                                         .foregroundColor(.white)
                                         .frame(maxWidth: .infinity)
@@ -598,7 +598,7 @@ private struct SmartBundleIDCenterModalView: SwiftUI.View {
                     HStack(spacing: 8) {
                         SwiftUI.Image(systemName: "xmark.circle.fill")
                             .font(.system(size: 16, weight: .bold))
-                        SwiftUI.Text("Hủy cài đặt")
+                        SwiftUI.Text("取消安装")
                             .font(.system(size: 15.5, weight: .bold))
                     }
                     .foregroundColor(.white)
@@ -663,12 +663,12 @@ private struct ExtensionDecisionCenterModalView: SwiftUI.View {
                                     .font(.system(size: 12.5, weight: .bold))
                                     .foregroundColor(.white)
                             }
-                            SwiftUI.Text("Tiện Ích Mở Rộng (Extensions)")
+                            SwiftUI.Text("扩展（Extensions）")
                                 .font(.system(size: 16.5, weight: .heavy, design: .rounded))
                                 .foregroundColor(.white)
                                 .shadow(color: SwiftUI.Color.black.opacity(0.25), radius: 3, x: 0, y: 2)
                         }
-                        SwiftUI.Text("Chọn phương thức xử lý App ID cho các tiện ích đi kèm")
+                        SwiftUI.Text("选择随附扩展的 App ID 处理方式")
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundColor(SwiftUI.Color.white.opacity(0.95))
                             .multilineTextAlignment(.center)
@@ -689,8 +689,8 @@ private struct ExtensionDecisionCenterModalView: SwiftUI.View {
                     optionButton(
                         icon: "shield.lefthalf.filled.badge.checkmark",
                         iconColor: PipelineCSSTheme.suiGreen,
-                        title: "Giữ tất cả 1 cách thông minh",
-                        subtitle: "Giữ nguyên tất cả tiện ích chỉ dùng 1 App ID",
+                        title: "智能保留全部",
+                        subtitle: "保留全部扩展，仅使用 1 个 App ID",
                         borderColor: PipelineCSSTheme.suiGreen.opacity(0.55)
                     ) {
                         onSelect(.keepAllMainProfile)
@@ -699,8 +699,8 @@ private struct ExtensionDecisionCenterModalView: SwiftUI.View {
                     optionButton(
                         icon: "key.radiowaves.forward.fill",
                         iconColor: PipelineCSSTheme.suiPrimary,
-                        title: "Giữ tất cả và tạo App ID riêng",
-                        subtitle: "Đăng ký từng App ID riêng cho mỗi tiện ích (Tốn nhiều ID)",
+                        title: "保留全部并创建单独的 App ID",
+                        subtitle: "为每个扩展分别注册 App ID（消耗多个 ID）",
                         borderColor: PipelineCSSTheme.suiInnerBorder
                     ) {
                         onSelect(.keepAllSeparateAppIDs)
@@ -709,8 +709,8 @@ private struct ExtensionDecisionCenterModalView: SwiftUI.View {
                     optionButton(
                         icon: "checklist",
                         iconColor: PipelineCSSTheme.suiSecondary,
-                        title: "Tùy chọn từng tiện ích...",
-                        subtitle: "Chọn các tiện ích muốn giữ hoặc gỡ bỏ",
+                        title: "逐个选择扩展...",
+                        subtitle: "选择要保留或移除的扩展",
                         borderColor: PipelineCSSTheme.suiInnerBorder
                     ) {
                         onSelect(.chooseCustom)
@@ -719,8 +719,8 @@ private struct ExtensionDecisionCenterModalView: SwiftUI.View {
                     optionButton(
                         icon: "trash.fill",
                         iconColor: PipelineCSSTheme.suiRed,
-                        title: "Gỡ bỏ tất cả tiện ích",
-                        subtitle: "Chỉ cài ứng dụng chính, chỉ dùng 1 App ID",
+                        title: "移除全部扩展",
+                        subtitle: "仅安装主应用，仅使用 1 个 App ID",
                         borderColor: PipelineCSSTheme.suiRed.opacity(0.38)
                     ) {
                         onSelect(.removeAll)
@@ -741,7 +741,7 @@ private struct ExtensionDecisionCenterModalView: SwiftUI.View {
                     HStack(spacing: 8) {
                         SwiftUI.Image(systemName: "xmark.circle.fill")
                             .font(.system(size: 16, weight: .bold))
-                        SwiftUI.Text("Hủy cài đặt")
+                        SwiftUI.Text("取消安装")
                             .font(.system(size: 15.5, weight: .bold))
                     }
                     .foregroundColor(.white)
@@ -867,9 +867,9 @@ final class PipelineHandler: PipelineExecutionHandler,
             return false
         }
         
-        let title = "Không Khớp Bundle ID"
+        let title = "Bundle ID 不匹配"
         let message = String(
-            format: "Ứng dụng bạn đang cài đặt có Bundle ID (%@) không khớp với ứng dụng đang hoạt động (%@). Bạn có muốn tiếp tục không?",
+            format: "你正在安装的应用 Bundle ID（%@）与正在使用的应用（%@）不匹配。要继续吗？",
             targetID,
             activeEffectiveID
         )
@@ -877,10 +877,10 @@ final class PipelineHandler: PipelineExecutionHandler,
         return await withCheckedContinuation { continuation in
             let alertController = UIAlertController(title: title, message: message, preferredStyle: .alert)
             alertController.view.tintColor = PipelineCSSTheme.blue
-            alertController.addAction(UIAlertAction(title: "Hủy", style: .cancel) { _ in
+            alertController.addAction(UIAlertAction(title: "取消", style: .cancel) { _ in
                 continuation.resume(returning: false)
             })
-            alertController.addAction(UIAlertAction(title: "Tiếp tục", style: .default) { _ in
+            alertController.addAction(UIAlertAction(title: "继续", style: .default) { _ in
                 continuation.resume(returning: true)
             })
             presenter.present(alertController, animated: true)
@@ -890,7 +890,7 @@ final class PipelineHandler: PipelineExecutionHandler,
     @MainActor
     func reviewPermissions(_ permissions: [ALTEntitlement], for app: AppProtocol, mode: PermissionReviewMode) async throws {
         guard let presenter = self.activePresenter else {
-            throw OperationError.invalidParameters("PipelineHandler: Không thể kiểm tra quyền vì màn hình hiển thị không khả dụng")
+            throw OperationError.invalidParameters("PipelineHandler：无法检查权限，因为显示界面不可用")
         }
         let reviewPermissionsViewController = ReviewPermissionsViewController(app: app, permissions: permissions, mode: mode)
         let navigationController = UINavigationController(rootViewController: reviewPermissionsViewController)
@@ -992,7 +992,7 @@ final class PipelineHandler: PipelineExecutionHandler,
             }
             presenter.present(popoverContentController, animated: true) {
                 if presenter.presentedViewController == nil && !popoverContentController.isViewLoaded {
-                    resumeOnce(.failure(OperationError.invalidParameters("Không thể mở danh sách tiện ích mở rộng.")))
+                    resumeOnce(.failure(OperationError.invalidParameters("无法打开扩展列表。")))
                 }
             }
             #else
@@ -1008,16 +1008,16 @@ final class PipelineHandler: PipelineExecutionHandler,
             return false
         }
         
-        let title = "Phiên Bản iOS Không Hỗ Trợ"
-        let message = errorDescription + "\n\n" + "Bạn có muốn tải xuống phiên bản cuối cùng tương thích với thiết bị này không?"
+        let title = "iOS 版本不受支持"
+        let message = errorDescription + "\n\n" + "要下载与此设备兼容的最后一个版本吗？"
         
         return await withCheckedContinuation { continuation in
             let alertController = UIAlertController(title: title, message: message, preferredStyle: .alert)
             alertController.view.tintColor = PipelineCSSTheme.blue
-            alertController.addAction(UIAlertAction(title: "Hủy", style: .cancel) { _ in
+            alertController.addAction(UIAlertAction(title: "取消", style: .cancel) { _ in
                 continuation.resume(returning: false)
             })
-            alertController.addAction(UIAlertAction(title: String(format: "Tải %@ %@", appName, compatibleVersion), style: .default) { _ in
+            alertController.addAction(UIAlertAction(title: String(format: "下载 %@ %@", appName, compatibleVersion), style: .default) { _ in
                 continuation.resume(returning: true)
             })
             presenter.present(alertController, animated: true)
@@ -1028,14 +1028,14 @@ final class PipelineHandler: PipelineExecutionHandler,
         await withCheckedContinuation { continuation in
             Task { @MainActor in
                 let alert = UIAlertController(
-                    title: "Hoàn Tất Làm Mới",
+                    title: "完成刷新",
                     message: """
-                    Để hoàn tất quá trình làm mới, SideStore cần được chuyển xuống chạy nền. Bạn có thể tự thoát ra Màn hình chính hoặc bấm "Tiếp tục" bên dưới, sau đó mở lại SideStore.
+                    为完成刷新，SideStore 需要转到后台运行。你可以自行返回主屏幕，或点击下方“继续”，然后重新打开 SideStore。
                     """,
                     preferredStyle: .alert
                 )
                 alert.view.tintColor = PipelineCSSTheme.blue
-                alert.addAction(UIAlertAction(title: "Tiếp tục", style: .default, handler: { _ in
+                alert.addAction(UIAlertAction(title: "继续", style: .default, handler: { _ in
                     continuation.resume()
                 }))
                 
@@ -1265,7 +1265,7 @@ final class PipelineHandler: PipelineExecutionHandler,
         let team = try await AuthManager.shared.getAuthenticatedTeam()
         let teamID = team.identifier
         guard !teamID.isEmpty else {
-            throw OperationError.invalidParameters("Mã định danh nhóm nhà phát triển (Team ID) đang trống.")
+            throw OperationError.invalidParameters("开发者团队标识符（Team ID）为空。")
         }
         return try await resolveBundleIDOverride(
             initialBundleID: initialBundleID,
@@ -1282,9 +1282,9 @@ final class PipelineHandler: PipelineExecutionHandler,
             return .correctAndProceed(correctedGroup)
         }
         
-        let title = "Sai Lệch App Group"
+        let title = "App Group 不一致"
         let message = String(
-            format: "Nhóm ứng dụng '%@' không khớp kiểu chữ hoa/thường với Bundle ID. Bạn có muốn tự động sửa thành '%@' không?",
+            format: "应用组“%@”与 Bundle ID 的大小写不一致。要自动修正为“%@”吗？",
             originalGroup,
             correctedGroup
         )
@@ -1293,15 +1293,15 @@ final class PipelineHandler: PipelineExecutionHandler,
             let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
             alert.view.tintColor = PipelineCSSTheme.blue
             
-            alert.addAction(UIAlertAction(title: "Sửa & Tiếp tục", style: .default) { _ in
+            alert.addAction(UIAlertAction(title: "修正并继续", style: .default) { _ in
                 continuation.resume(returning: .correctAndProceed(correctedGroup))
             })
             
-            alert.addAction(UIAlertAction(title: "Giữ nguyên gốc", style: .destructive) { _ in
+            alert.addAction(UIAlertAction(title: "保留原始", style: .destructive) { _ in
                 continuation.resume(returning: .keepOriginal(originalGroup))
             })
             
-            alert.addAction(UIAlertAction(title: "Hủy", style: .cancel) { _ in
+            alert.addAction(UIAlertAction(title: "取消", style: .cancel) { _ in
                 continuation.resume(returning: .keepOriginal(originalGroup))
             })
             
@@ -1316,13 +1316,13 @@ final class PipelineHandler: PipelineExecutionHandler,
         }
 
         return try await withCheckedThrowingContinuation { continuation in
-            let title = "Tùy Chỉnh Biểu Tượng"
-            let message = String(format: "Bạn muốn chọn ảnh biểu tượng (Icon) mới cho '%@' hay giữ nguyên biểu tượng gốc?", appName)
+            let title = "自定义图标"
+            let message = String(format: "要为“%@”选择新的图标图片，还是保留原始图标？", appName)
 
             let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
             alert.view.tintColor = PipelineCSSTheme.blue
 
-            alert.addAction(UIAlertAction(title: "Chọn từ Thư viện ảnh", style: .default) { _ in
+            alert.addAction(UIAlertAction(title: "从照片图库选择", style: .default) { _ in
                 #if !os(tvOS)
                 let pickerDelegate = ImagePickerDelegateHandler { image in
                     guard let image = image,
@@ -1350,7 +1350,7 @@ final class PipelineHandler: PipelineExecutionHandler,
                 #else
                 TVWebFileTransferManager.shared.startImport(
                     acceptedExtensions: ["png", "jpg", "jpeg"],
-                    title: "Tải lên Biểu tượng Tùy chỉnh",
+                    title: "上传自定义图标",
                     presentingVC: presenter
                 ) { fileURL in
                     guard let fileURL = fileURL,
@@ -1372,11 +1372,11 @@ final class PipelineHandler: PipelineExecutionHandler,
                 #endif
             })
 
-            alert.addAction(UIAlertAction(title: "Giữ biểu tượng gốc", style: .default) { _ in
+            alert.addAction(UIAlertAction(title: "保留原始图标", style: .default) { _ in
                 continuation.resume(returning: nil)
             })
 
-            alert.addAction(UIAlertAction(title: "Hủy", style: .cancel) { _ in
+            alert.addAction(UIAlertAction(title: "取消", style: .cancel) { _ in
                 continuation.resume(throwing: OperationError.cancelled)
             })
 
@@ -1396,13 +1396,13 @@ final class PipelineHandler: PipelineExecutionHandler,
         }
 
         return try await withCheckedThrowingContinuation { continuation in
-            let title = "Chọn Hồ Sơ Cấu Hình"
-            let message = String(format: "Chọn hồ sơ cấu hình (Provisioning Profile) cho '%@' (%@) hoặc dùng hồ sơ tự động mặc định.", appName, bundleID)
+            let title = "选择描述文件"
+            let message = String(format: "为“%@”（%@）选择描述文件（Provisioning Profile），或使用默认的自动描述文件。", appName, bundleID)
 
             let alert = UIAlertController(title: title, message: message, preferredStyle: .actionSheet)
             alert.view.tintColor = PipelineCSSTheme.blue
 
-            alert.addAction(UIAlertAction(title: "Mặc định (Hồ sơ nhóm tự động)", style: .default) { _ in
+            alert.addAction(UIAlertAction(title: "默认（自动组描述文件）", style: .default) { _ in
                 continuation.resume(returning: .defaultProfile)
             })
 
@@ -1412,15 +1412,15 @@ final class PipelineHandler: PipelineExecutionHandler,
 
             for profile in allProfiles {
                 let isReady = ProfileManager.shared.isProfileReadyToSign(profile)
-                let certInfo = isReady ? "✓ Sẵn sàng" : (profile.expirationDate < Date() ? "Hết hạn" : "Thiếu khóa")
-                let profileTitle = "\(profile.name) (\(certInfo), HSD: \(formatter.string(from: profile.expirationDate)))"
+                let certInfo = isReady ? "✓ 就绪" : (profile.expirationDate < Date() ? "已过期" : "缺少密钥")
+                let profileTitle = "\(profile.name)（\(certInfo)，有效期：\(formatter.string(from: profile.expirationDate)))"
 
                 alert.addAction(UIAlertAction(title: profileTitle, style: .default) { _ in
                     continuation.resume(returning: .profile(profile))
                 })
             }
 
-            alert.addAction(UIAlertAction(title: "Hủy", style: .cancel) { _ in
+            alert.addAction(UIAlertAction(title: "取消", style: .cancel) { _ in
                 continuation.resume(throwing: OperationError.cancelled)
             })
 

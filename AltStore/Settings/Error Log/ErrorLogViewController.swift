@@ -216,7 +216,7 @@ final class ErrorLogViewController: UITableViewController
 
     private lazy var timeFormatter: DateFormatter = {
         let dateFormatter = DateFormatter()
-        dateFormatter.locale = Locale(identifier: "vi_VN")
+        dateFormatter.locale = Locale(identifier: "zh_CN")
         dateFormatter.dateStyle = .none
         dateFormatter.timeStyle = .short
         return dateFormatter
@@ -385,7 +385,7 @@ private extension ErrorLogViewController
             placeholderView.insertSubview(gradientBg, at: 0)
         }
         
-        placeholderView.textLabel.text = "✓ Hệ Thống Hoạt Động Ổn Định"
+        placeholderView.textLabel.text = "✓ 系统运行正常"
         placeholderView.textLabel.textColor = ErrorLogCSSTheme.blue
         if let roundedDesc = UIFont.systemFont(ofSize: 19, weight: .heavy).fontDescriptor.withDesign(.rounded) {
             placeholderView.textLabel.font = UIFont(descriptor: roundedDesc, size: 19)
@@ -393,7 +393,7 @@ private extension ErrorLogViewController
             placeholderView.textLabel.font = UIFont.systemFont(ofSize: 19, weight: .heavy)
         }
         
-        placeholderView.detailTextLabel.text = "Nhật ký hiện đang trống.\nMọi sự cố phát sinh khi cài đặt IPA hoặc làm mới (Refresh) ứng dụng sẽ được ghi lại tại đây."
+        placeholderView.detailTextLabel.text = "日志目前为空。\n安装 IPA 或刷新应用时发生的所有问题都会记录在此处。"
         placeholderView.detailTextLabel.textColor = ErrorLogCSSTheme.subText
         placeholderView.detailTextLabel.font = UIFont.systemFont(ofSize: 14, weight: .semibold)
         
@@ -492,7 +492,7 @@ private extension ErrorLogViewController
         
         let titleLabel = UILabel()
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.text = "Nhật Ký Lỗi Hệ Thống"
+        titleLabel.text = "系统错误日志"
         if let roundedDesc = UIFont.systemFont(ofSize: 22, weight: .heavy).fontDescriptor.withDesign(.rounded) {
             titleLabel.font = UIFont(descriptor: roundedDesc, size: 22)
         } else {
@@ -510,7 +510,7 @@ private extension ErrorLogViewController
         
         let subLabel = UILabel()
         subLabel.translatesAutoresizingMaskIntoConstraints = false
-        subLabel.text = "Theo dõi và chẩn đoán chi tiết các sự cố phát sinh khi cài đặt IPA hoặc làm mới ứng dụng"
+        subLabel.text = "查看并详细诊断安装 IPA 或刷新应用时发生的问题"
         subLabel.font = UIFont.systemFont(ofSize: 13, weight: .semibold)
         subLabel.textColor = ErrorLogCSSTheme.white.withAlphaComponent(0.96)
         subLabel.textAlignment = .center
@@ -619,14 +619,14 @@ private extension ErrorLogViewController
         }
         
         let alertController = UIAlertController(
-            title: "Xóa toàn bộ nhật ký lỗi?",
-            message: "Thao tác này sẽ xóa vĩnh viễn tất cả lịch sử báo lỗi cài đặt IPA và làm mới ứng dụng.",
+            title: "删除全部错误日志？",
+            message: "此操作将永久删除所有 IPA 安装和应用刷新的错误历史记录。",
             preferredStyle: .actionSheet
         )
         alertController.popoverPresentationController?.sourceView = sender
         alertController.popoverPresentationController?.sourceRect = sender.bounds
-        alertController.addAction(UIAlertAction(title: "Hủy", style: .cancel, handler: nil))
-        alertController.addAction(UIAlertAction(title: "Xóa tất cả nhật ký", style: .destructive) { [weak self] _ in
+        alertController.addAction(UIAlertAction(title: "取消", style: .cancel, handler: nil))
+        alertController.addAction(UIAlertAction(title: "删除全部日志", style: .destructive) { [weak self] _ in
             Task {
                 await self?.clearLoggedErrors()
                 await MainActor.run {
@@ -649,28 +649,28 @@ private extension ErrorLogViewController
 
     func translateErrorFailureTitle(_ text: String?) -> String {
         guard let text = text, !text.isEmpty else {
-            return "Thao tác thất bại"
+            return "操作失败"
         }
         
         var translated = text
         let exactDictionary: [String: String] = [
-            "Operation Failed": "Thao tác thất bại",
-            "Failed to Refresh App": "Không thể làm mới ứng dụng",
-            "Failed to Refresh Apps": "Không thể làm mới các ứng dụng",
-            "Failed to Install App": "Không thể cài đặt ứng dụng (IPA)",
-            "Failed to Sideload App": "Không thể cài đặt ứng dụng (Sideload)",
-            "Failed to Update App": "Không thể cập nhật ứng dụng",
-            "Failed to Activate App": "Không thể kích hoạt ứng dụng",
-            "Failed to Deactivate App": "Không thể hủy kích hoạt ứng dụng",
-            "Failed to Backup App": "Không thể sao lưu ứng dụng",
-            "Failed to Restore App": "Không thể khôi phục ứng dụng",
-            "Failed to Enable JIT": "Không thể kích hoạt JIT",
-            "Failed to Remove App": "Không thể gỡ bỏ ứng dụng",
-            "Failed to Sign App": "Không thể ký chứng chỉ ứng dụng",
-            "Failed to Verify App": "Không thể xác minh gói IPA",
-            "Failed to Fetch Source": "Không thể tải dữ liệu nguồn (Source)",
-            "Failed to Log In": "Đăng nhập tài khoản thất bại",
-            "Failed to Sign In": "Đăng nhập ID Apple thất bại"
+            "Operation Failed": "操作失败",
+            "Failed to Refresh App": "无法刷新应用",
+            "Failed to Refresh Apps": "无法刷新这些应用",
+            "Failed to Install App": "无法安装应用（IPA）",
+            "Failed to Sideload App": "无法安装应用（Sideload）",
+            "Failed to Update App": "无法更新应用",
+            "Failed to Activate App": "无法激活应用",
+            "Failed to Deactivate App": "无法停用应用",
+            "Failed to Backup App": "无法备份应用",
+            "Failed to Restore App": "无法恢复应用",
+            "Failed to Enable JIT": "无法启用 JIT",
+            "Failed to Remove App": "无法移除应用",
+            "Failed to Sign App": "无法为应用签名",
+            "Failed to Verify App": "无法验证 IPA 包",
+            "Failed to Fetch Source": "无法加载源数据（Source）",
+            "Failed to Log In": "账户登录失败",
+            "Failed to Sign In": "Apple ID 登录失败"
         ]
         
         if let exact = exactDictionary[translated] {
@@ -680,16 +680,16 @@ private extension ErrorLogViewController
         if translated.hasSuffix(" Failed") {
             let withoutSuffix = String(translated.dropLast(" Failed".count))
             let actionPrefixes: [(String, String)] = [
-                ("Install ", "Lỗi cài đặt "),
-                ("Resign ", "Lỗi ký lại "),
-                ("Update ", "Lỗi cập nhật "),
-                ("Refresh ", "Lỗi làm mới "),
-                ("Activate ", "Lỗi kích hoạt "),
-                ("Deactivate ", "Lỗi tắt kích hoạt "),
-                ("Backup ", "Lỗi sao lưu "),
-                ("Restore ", "Lỗi khôi phục "),
-                ("Remove ", "Lỗi gỡ cài đặt "),
-                ("Enable JIT for ", "Lỗi bật JIT cho ")
+                ("Install ", "安装失败："),
+                ("Resign ", "重新签名失败："),
+                ("Update ", "更新失败："),
+                ("Refresh ", "刷新失败："),
+                ("Activate ", "激活失败："),
+                ("Deactivate ", "停用失败："),
+                ("Backup ", "备份失败："),
+                ("Restore ", "恢复失败："),
+                ("Remove ", "卸载失败："),
+                ("Enable JIT for ", "启用 JIT 失败：")
             ]
             for (enPrefix, viPrefix) in actionPrefixes {
                 if withoutSuffix.hasPrefix(enPrefix) {
@@ -700,18 +700,18 @@ private extension ErrorLogViewController
         }
         
         let prefixReplacements: [(String, String)] = [
-            ("Failed to Refresh ", "Lỗi làm mới "),
-            ("Failed to Install ", "Lỗi cài đặt "),
-            ("Failed to Sideload ", "Lỗi cài đặt IPA "),
-            ("Failed to Update ", "Lỗi cập nhật "),
-            ("Failed to Activate ", "Lỗi kích hoạt "),
-            ("Failed to Deactivate ", "Lỗi tắt kích hoạt "),
-            ("Failed to Backup ", "Lỗi sao lưu "),
-            ("Failed to Restore ", "Lỗi khôi phục "),
-            ("Failed to Remove ", "Lỗi gỡ cài đặt "),
-            ("Failed to Enable JIT for ", "Lỗi bật JIT cho "),
-            ("Could not install ", "Không thể cài đặt "),
-            ("Could not refresh ", "Không thể làm mới ")
+            ("Failed to Refresh ", "刷新失败："),
+            ("Failed to Install ", "安装失败："),
+            ("Failed to Sideload ", "安装 IPA 失败："),
+            ("Failed to Update ", "更新失败："),
+            ("Failed to Activate ", "激活失败："),
+            ("Failed to Deactivate ", "停用失败："),
+            ("Failed to Backup ", "备份失败："),
+            ("Failed to Restore ", "恢复失败："),
+            ("Failed to Remove ", "卸载失败："),
+            ("Failed to Enable JIT for ", "启用 JIT 失败："),
+            ("Could not install ", "无法安装 "),
+            ("Could not refresh ", "无法刷新 ")
         ]
         
         for (enPrefix, viPrefix) in prefixReplacements {
@@ -727,24 +727,24 @@ private extension ErrorLogViewController
     func translateErrorDescriptionText(_ text: String) -> String {
         var result = text
         let phraseReplacements: [(String, String)] = [
-            ("The operation couldn’t be completed.", "Thao tác không thể hoàn tất."),
-            ("The operation couldn't be completed.", "Thao tác không thể hoàn tất."),
-            ("Could not connect to server.", "Không thể kết nối tới máy chủ."),
-            ("The Internet connection appears to be offline.", "Kết nối mạng có vẻ đang bị ngắt."),
-            ("A server with the specified hostname could not be found.", "Không tìm thấy máy chủ với tên miền được chỉ định."),
-            ("The request timed out.", "Yêu cầu kết nối đã quá thời gian chờ (Timeout)."),
-            ("Make sure you are connected to Wi-Fi and your VPN/StosVPN/LocalDevVPN is enabled.", "Hãy đảm bảo bạn đang bật Wi-Fi và đã kết nối VPN (StosVPN / WireGuard / LocalDevVPN)."),
-            ("Unable to connect to device.", "Không thể kết nối với thiết bị. Hãy kiểm tra lại VPN hoặc tệp Pairing."),
-            ("Invalid pairing file", "Tệp ghép đôi (Pairing file) không hợp lệ hoặc đã hết hạn"),
-            ("No pairing file found", "Không tìm thấy tệp ghép đôi (Pairing file)"),
-            ("Your session has expired. Please sign in again.", "Phiên đăng nhập ID Apple đã hết hạn. Vui lòng đăng nhập lại."),
-            ("Maximum number of App IDs reached", "Đã đạt giới hạn tối đa 10 App ID của tài khoản Apple miễn phí"),
-            ("You cannot activate more than 3 apps", "Tài khoản miễn phí không thể kích hoạt quá 3 ứng dụng cùng lúc"),
-            ("The app is invalid.", "Tệp ứng dụng (.ipa) không hợp lệ hoặc bị hỏng."),
-            ("Failed to verify code signature", "Xác thực chữ ký số (Code Signature) thất bại"),
-            ("Certificate has been revoked", "Chứng chỉ phát triển đã bị thu hồi (Revoked)"),
-            ("Anisette error", "Lỗi máy chủ xác thực Anisette"),
-            ("Failed to fetch Anisette data", "Không thể lấy dữ liệu xác thực Anisette")
+            ("The operation couldn’t be completed.", "无法完成此操作。"),
+            ("The operation couldn't be completed.", "无法完成此操作。"),
+            ("Could not connect to server.", "无法连接到服务器。"),
+            ("The Internet connection appears to be offline.", "网络连接似乎已断开。"),
+            ("A server with the specified hostname could not be found.", "找不到指定主机名的服务器。"),
+            ("The request timed out.", "连接请求超时（Timeout）。"),
+            ("Make sure you are connected to Wi-Fi and your VPN/StosVPN/LocalDevVPN is enabled.", "请确保已开启 Wi-Fi 并连接 VPN（StosVPN / WireGuard / LocalDevVPN）。"),
+            ("Unable to connect to device.", "无法连接到设备。请检查 VPN 或配对文件。"),
+            ("Invalid pairing file", "配对文件无效或已过期"),
+            ("No pairing file found", "找不到配对文件"),
+            ("Your session has expired. Please sign in again.", "Apple ID 登录会话已过期，请重新登录。"),
+            ("Maximum number of App IDs reached", "已达到免费 Apple 账户最多 10 个 App ID 的上限"),
+            ("You cannot activate more than 3 apps", "免费账户无法同时激活超过 3 个应用"),
+            ("The app is invalid.", "应用文件（.ipa）无效或已损坏。"),
+            ("Failed to verify code signature", "代码签名验证失败"),
+            ("Certificate has been revoked", "开发证书已被吊销（Revoked）"),
+            ("Anisette error", "Anisette 验证服务器出错"),
+            ("Failed to fetch Anisette data", "无法获取 Anisette 验证数据")
         ]
         
         for (en, vi) in phraseReplacements {
@@ -862,7 +862,7 @@ private extension ErrorLogViewController
         cell.errorDescriptionTextView.textContainerInset = UIEdgeInsets(top: 4, left: 2, bottom: 4, right: 2)
         cell.errorDescriptionTextView.textColor = ErrorLogCSSTheme.subText
         cell.errorDescriptionTextView.font = UIFont.systemFont(ofSize: 13.8, weight: .medium)
-        cell.errorDescriptionTextView.moreButton.setTitle("Xem thêm", for: .normal)
+        cell.errorDescriptionTextView.moreButton.setTitle("查看更多", for: .normal)
         cell.errorDescriptionTextView.moreButton.setTitleColor(ErrorLogCSSTheme.blue, for: .normal)
         cell.errorDescriptionTextView.moreButton.tintColor = ErrorLogCSSTheme.blue
         
@@ -1012,13 +1012,13 @@ private extension ErrorLogViewController
     @IBAction func clearLoggedErrors(_ sender: UIBarButtonItem)
     {
         let alertController = UIAlertController(
-            title: "Bạn có chắc chắn muốn xóa toàn bộ nhật ký lỗi?",
+            title: "确定要删除全部错误日志吗？",
             message: nil,
             preferredStyle: .actionSheet
         )
         alertController.popoverPresentationController?.barButtonItem = sender
-        alertController.addAction(UIAlertAction(title: "Hủy", style: .cancel, handler: nil))
-        alertController.addAction(UIAlertAction(title: "Xóa tất cả nhật ký", style: .destructive) { _ in
+        alertController.addAction(UIAlertAction(title: "取消", style: .cancel, handler: nil))
+        alertController.addAction(UIAlertAction(title: "删除全部日志", style: .destructive) { _ in
             Task {
                 await self.clearLoggedErrors()
                 await MainActor.run {
@@ -1039,7 +1039,7 @@ private extension ErrorLogViewController
         catch
         {
             let alertController = UIAlertController(
-                title: "Không thể xóa nhật ký lỗi",
+                title: "无法删除错误日志",
                 message: error.localizedDescription,
                 preferredStyle: .alert
             )
@@ -1154,17 +1154,17 @@ extension ErrorLogViewController
     {
         let loggedError = self.dataSource.item(at: indexPath)
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
-            return UIMenu(title: "Tùy chọn lỗi", children: [
-                UIAction(title: "Sao chép nội dung lỗi", image: UIImage(systemName: "doc.on.doc")) { [weak self] _ in
+            return UIMenu(title: "错误选项", children: [
+                UIAction(title: "复制错误内容", image: UIImage(systemName: "doc.on.doc")) { [weak self] _ in
                     self?.copyErrorMessage(for: loggedError)
                 },
-                UIAction(title: "Sao chép mã lỗi (Code)", image: UIImage(systemName: "number.square")) { [weak self] _ in
+                UIAction(title: "复制错误码（Code）", image: UIImage(systemName: "number.square")) { [weak self] _ in
                     self?.copyErrorCode(for: loggedError)
                 },
-                UIAction(title: "Tra cứu hướng dẫn sửa lỗi (FAQ)", image: UIImage(systemName: "magnifyingglass")) { [weak self] _ in
+                UIAction(title: "查看故障排除指南（FAQ）", image: UIImage(systemName: "magnifyingglass")) { [weak self] _ in
                     self?.searchFAQ(for: loggedError)
                 },
-                UIAction(title: "Xem chi tiết kỹ thuật", image: UIImage(systemName: "ellipsis.circle")) { [weak self] _ in
+                UIAction(title: "查看技术详情", image: UIImage(systemName: "ellipsis.circle")) { [weak self] _ in
                     self?.viewMoreDetails(for: loggedError)
                 },
             ])
@@ -1198,7 +1198,7 @@ extension ErrorLogViewController
     #if !os(tvOS)
     override func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration?
     {
-        let deleteAction = UIContextualAction(style: .destructive, title: "Xóa") { [weak self] _, _, completion in
+        let deleteAction = UIContextualAction(style: .destructive, title: "删除") { [weak self] _, _, completion in
             guard let self = self else {
                 completion(false)
                 return
@@ -1241,11 +1241,11 @@ extension ErrorLogViewController
         
         if Calendar.current.isDateInToday(loggedError.date)
         {
-            return "Hôm nay"
+            return "今天"
         }
         else if Calendar.current.isDateInYesterday(loggedError.date)
         {
-            return "Hôm qua"
+            return "昨天"
         }
         else
         {

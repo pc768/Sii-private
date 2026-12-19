@@ -370,11 +370,11 @@ private extension RefreshAttemptsViewController
             placeholderView.insertSubview(gradientBg, at: 0)
         }
 
-        placeholderView.textLabel.text = "✓ Chưa Có Lịch Sử Làm Mới"
+        placeholderView.textLabel.text = "✓ 暂无刷新历史"
         placeholderView.textLabel.textColor = CSSTheme.blue
         placeholderView.textLabel.font = UIFont.systemFont(ofSize: 19, weight: .heavy)
 
-        placeholderView.detailTextLabel.text = "Lịch sử làm mới hiện đang trống.\nKhi bạn sử dụng SideStore, hệ thống sẽ tự động ghi lại chi tiết các lần gia hạn ứng dụng tại đây."
+        placeholderView.detailTextLabel.text = "刷新历史目前为空。\n使用 SideStore 时，系统会自动在此记录每次应用续签的详情。"
         placeholderView.detailTextLabel.textColor = CSSTheme.subText
         placeholderView.detailTextLabel.font = UIFont.systemFont(ofSize: 14, weight: .semibold)
 
@@ -434,7 +434,7 @@ private extension RefreshAttemptsViewController
 
         let titleLabel = UILabel()
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.text = "Lịch Sử Làm Mới"
+        titleLabel.text = "刷新历史"
         titleLabel.font = UIFont.systemFont(ofSize: 22, weight: .heavy)
         titleLabel.textColor = CSSTheme.white
         titleLabel.textAlignment = .center
@@ -445,7 +445,7 @@ private extension RefreshAttemptsViewController
 
         let subLabel = UILabel()
         subLabel.translatesAutoresizingMaskIntoConstraints = false
-        subLabel.text = "Theo dõi chi tiết các lần tự động gia hạn & làm mới ứng dụng"
+        subLabel.text = "查看应用自动续签与刷新的详细记录"
         subLabel.font = UIFont.systemFont(ofSize: 12.5, weight: .semibold)
         subLabel.textColor = CSSTheme.white.withAlphaComponent(0.96)
         subLabel.textAlignment = .center
@@ -544,13 +544,13 @@ private extension RefreshAttemptsViewController
         guard count > 0 else { return }
 
         let alert = UIAlertController(
-            title: "Xoá toàn bộ lịch sử?",
-            message: "Bạn có chắc chắn muốn xoá tất cả \(count) mục trong lịch sử làm mới ứng dụng không? Thao tác này không thể hoàn tác.",
+            title: "删除全部历史？",
+            message: "确定要删除应用刷新历史中的全部 \(count) 条记录吗？此操作无法撤销。",
             preferredStyle: .alert
         )
 
-        alert.addAction(UIAlertAction(title: "Huỷ", style: .cancel, handler: nil))
-        alert.addAction(UIAlertAction(title: "Xoá tất cả", style: .destructive) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: "取消", style: .cancel, handler: nil))
+        alert.addAction(UIAlertAction(title: "全部删除", style: .destructive) { [weak self] _ in
             self?.performDeleteAllRefreshAttempts()
         })
 
@@ -574,7 +574,7 @@ private extension RefreshAttemptsViewController
                 self.enforceBrightGradientBackground()
                 self.updateClearAllButtonState()
 
-                let toast = ToastView(text: "Đã xoá toàn bộ lịch sử làm mới", detailText: nil)
+                let toast = ToastView(text: "已删除全部刷新历史", detailText: nil)
                 toast.tintColor = CSSTheme.blue
                 toast.show(in: self.view)
             }
@@ -604,17 +604,17 @@ private extension RefreshAttemptsViewController
 
             if attempt.isSuccess
             {
-                cell.successLabel.text = "  ✓ Thành công  "
+                cell.successLabel.text = "  ✓ 成功  "
                 cell.successLabel.textColor = CSSTheme.green
                 cell.successLabel.backgroundColor = CSSTheme.green.withAlphaComponent(0.14)
-                descriptionText = "Tất cả ứng dụng đã được gia hạn thành công."
+                descriptionText = "所有应用均已成功续签。"
             }
             else
             {
-                cell.successLabel.text = "  ✕ Thất bại  "
+                cell.successLabel.text = "  ✕ 失败  "
                 cell.successLabel.textColor = CSSTheme.red
                 cell.successLabel.backgroundColor = CSSTheme.red.withAlphaComponent(0.14)
-                descriptionText = attempt.errorDescription ?? "Đã xảy ra lỗi không xác định trong quá trình làm mới."
+                descriptionText = attempt.errorDescription ?? "刷新过程中发生未知错误。"
             }
 
             let paragraphStyle = NSMutableParagraphStyle()

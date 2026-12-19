@@ -261,7 +261,7 @@ public func ensureMinimuxerReady() async throws {
 public func checkMinimuxerLiveReady() async throws {
     if CellularRefreshManager.shared.isEnabled && UserDefaults.standard.enableEMPforWireguard {
         throw OperationError.invalidVPN(
-            reason: "WireGuard VPN không tương thích với chế độ làm mới 4G vì iOS tự tạm dừng hầm WireGuard khi tắt dữ liệu di động."
+            reason: "WireGuard VPN 与 4G 刷新模式不兼容，因为关闭移动数据时 iOS 会自动暂停 WireGuard 隧道。"
         )
     }
     try await withRemotePairingRetry {
@@ -270,7 +270,7 @@ public func checkMinimuxerLiveReady() async throws {
         }
         let udid = try await minimuxer.core.fetchUDID().trimmingCharacters(in: .whitespacesAndNewlines)
         guard !udid.isEmpty else {
-            throw OperationError.noConnection(reason: "Không nhận được phản hồi UDID từ thiết bị qua LocalDevVPN.")
+            throw OperationError.noConnection(reason: "未通过 LocalDevVPN 收到设备的 UDID 响应。")
         }
         Keychain.shared.deviceUDID = udid
     }

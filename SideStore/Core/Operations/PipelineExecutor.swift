@@ -101,7 +101,7 @@ final class PipelineExecutor: @unchecked Sendable {
         }
         
         guard let resultApp = finalApp ?? context.installedApp ?? (operation.app as? InstalledApp) else {
-            throw OperationError.invalidParameters("Could not resolve installed app for '\(operation.app.name)'")
+            throw OperationError.invalidParameters("无法解析“\(operation.app.name)”的已安装应用")
         }
         return resultApp
     }
@@ -487,8 +487,8 @@ extension PipelineExecutor {
         
         var title: String {
             switch self {
-            case .authorization: return "BƯỚC 1: XIN CẤP PHÉP (10% - 30%)"
-            case .systemPush:    return "BƯỚC 2: ĐẨY VÀO HỆ THỐNG (70% - 85%)"
+            case .authorization: return "步骤 1：申请授权（10% - 30%）"
+            case .systemPush:    return "步骤 2：推送到系统（70% - 85%）"
             }
         }
         
@@ -530,23 +530,23 @@ extension PipelineExecutor {
         let appName = operation.app.name
         switch operation {
         case .install, .reinstall:
-            return "Không thể cài đặt \(appName)"
+            return "无法安装 \(appName)"
         case .refresh:
-            return "Không thể làm mới \(appName)"
+            return "无法刷新 \(appName)"
         case .update:
-            return "Không thể cập nhật \(appName)"
+            return "无法更新 \(appName)"
         case .activate:
-            return "Không thể kích hoạt \(appName)"
+            return "无法激活 \(appName)"
         case .deactivate, .deleteApp:
-            return "Không thể tắt kích hoạt \(appName)"
+            return "无法停用 \(appName)"
         case .backup:
-            return "Không thể sao lưu \(appName)"
+            return "无法备份 \(appName)"
         case .restore:
-            return "Không thể khôi phục \(appName)"
+            return "无法恢复 \(appName)"
         case .resign:
-            return "Không thể ký lại \(appName)"
+            return "无法重新签名 \(appName)"
         case .removeApp, .removeDeactivatedApp:
-            return "Không thể gỡ cài đặt \(appName)"
+            return "无法卸载 \(appName)"
         }
     }
 
@@ -554,20 +554,20 @@ extension PipelineExecutor {
         let trimmed = appNameOrTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         let lower = trimmed.lowercased()
         
-        if lower.hasPrefix("không thể") {
+        if lower.hasPrefix("无法") {
             return trimmed
         }
-        if lower.hasPrefix("lỗi ") {
+        if lower.hasPrefix("错误： ") {
             let stripped = String(trimmed.dropFirst(4))
-            return "Không thể \(stripped)"
+            return "无法\(stripped)"
         }
-        if lower.hasPrefix("làm mới") || lower.hasPrefix("cài đặt") || lower.hasPrefix("cập nhật") {
-            return "Không thể \(trimmed)"
+        if lower.hasPrefix("刷新") || lower.hasPrefix("安装") || lower.hasPrefix("更新") {
+            return "无法\(trimmed)"
         }
         if stepName.lowercased().contains("refresh") || stepName.lowercased().contains("batch") {
-            return "Không thể làm mới \(trimmed)"
+            return "无法刷新 \(trimmed)"
         }
-        return "Không thể cài đặt \(trimmed)"
+        return "无法安装 \(trimmed)"
     }
 
     /// Trích xuất đầy đủ chi tiết kỹ thuật thực tế của lỗi (bao gồm cả lỗi con bên trong)
@@ -665,7 +665,7 @@ extension PipelineExecutor {
             NSLocalizedFailureErrorKey: failureTitle,
             NSLocalizedFailureReasonErrorKey: failureTitle,
             NSLocalizedDescriptionKey: failureTitle,
-            NSLocalizedRecoverySuggestionErrorKey: "Chi tiết kỹ thuật (.\(stepName)):\n\(techInfo.detailText)"
+            NSLocalizedRecoverySuggestionErrorKey: "技术详情（.\(stepName)）：\n\(techInfo.detailText)"
         ]
         
         let enrichedError = NSError(domain: cleanDomain, code: cleanCode, userInfo: cleanUserInfo)
@@ -737,9 +737,9 @@ extension PipelineExecutor {
                 
                 do {
                     try bgContext.save()
-                    debugLog("[PipelineExecutor] ✅ Đã lưu '\(failureTitle)' (.\(stepName)) vào Nhật Ký Lỗi Hệ Thống.")
+                    debugLog("[PipelineExecutor] ✅ 已将“\(failureTitle)”（.\(stepName)）保存到系统错误日志。")
                 } catch {
-                    debugLog("[PipelineExecutor] ❌ Không thể lưu LoggedError vào CoreData: \(error)")
+                    debugLog("[PipelineExecutor] ❌ 无法将 LoggedError 保存到 CoreData：\(error)")
                 }
                 
                 continuation.resume()
@@ -763,7 +763,7 @@ extension PipelineExecutor {
         let displayFailureTitle = Self.normalizedFailureTitle(appNameOrTitle: appName, stepName: stepName)
         
         let inferredOperation: LoggedError.Operation = {
-            if stepName.lowercased().contains("refresh") || stepName.lowercased().contains("batch") || displayFailureTitle.lowercased().contains("làm mới") {
+            if stepName.lowercased().contains("refresh") || stepName.lowercased().contains("batch") || displayFailureTitle.lowercased().contains("刷新") {
                 return .refresh
             }
             return .install
@@ -981,7 +981,7 @@ private struct CSSErrorPromptModalView: SwiftUI.View {
             
             SwiftUI.Divider()
             
-            SwiftUI.Text("Chi tiết kỹ thuật (.\(stepName)):")
+            SwiftUI.Text("技术详情（.\(stepName)）：")
                 .font(.system(size: 12.5, weight: .bold))
                 .foregroundColor(CSSErrorTheme.secondary)
             
@@ -1015,7 +1015,7 @@ private struct CSSErrorPromptModalView: SwiftUI.View {
             SwiftUI.HStack(spacing: 6) {
                 SwiftUI.Image(systemName: "xmark.circle.fill")
                     .font(.system(size: 15, weight: .bold))
-                SwiftUI.Text("Tắt Thông Báo")
+                SwiftUI.Text("关闭通知")
                     .font(.system(size: 15, weight: .bold))
             }
             .foregroundColor(.white)

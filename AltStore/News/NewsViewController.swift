@@ -63,7 +63,7 @@ fileprivate enum ChatBackendConfig {
 }
 
 fileprivate enum SafeUIMessageSanitizer {
-    static func clean(_ rawMessage: String, fallback: String = "Không thể thực hiện yêu cầu lúc này. Vui lòng thử lại.") -> String {
+    static func clean(_ rawMessage: String, fallback: String = "暂时无法完成请求，请重试。") -> String {
         let lower = rawMessage.lowercased()
         let forbiddenTokens = [
             "github", "githubusercontent", "nguyenhuyhoan", "netlify",
@@ -389,7 +389,7 @@ fileprivate struct CSSDashboardScrollableBannerAndTabs: SwiftUI.View {
                         .foregroundColor(.white)
                 }
 
-                SwiftUI.Text("Tổng quan & Tính năng")
+                SwiftUI.Text("概览与功能")
                     .font(.system(size: 18, weight: .heavy, design: .rounded))
                     .foregroundColor(.white)
                     .lineLimit(1)
@@ -399,7 +399,7 @@ fileprivate struct CSSDashboardScrollableBannerAndTabs: SwiftUI.View {
                 Spacer(minLength: 0)
             }
 
-            SwiftUI.Text("Tự động làm mới ứng dụng qua 4G & Hướng dẫn")
+            SwiftUI.Text("通过 4G 自动刷新应用与使用指南")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundColor(.white.opacity(0.95))
                 .lineLimit(2)
@@ -433,14 +433,14 @@ fileprivate struct CSSDashboardScrollableBannerAndTabs: SwiftUI.View {
         HStack(spacing: 8) {
             richSegmentTabButton(
                 tab: .dashboard,
-                title: "Tổng quan",
+                title: "概览",
                 icon: "sparkles.rectangle.stack.fill",
                 showStatusDot: false
             )
 
             richSegmentTabButton(
                 tab: .qaForum,
-                title: "Hỏi đáp",
+                title: "问答",
                 icon: "bubble.left.and.bubble.right.fill",
                 showStatusDot: true
             )
@@ -651,7 +651,7 @@ fileprivate final class FastCDNDownloadEngine: NSObject, URLSessionDownloadDeleg
             box.serverError = NSError(
                 domain: "FastDownload",
                 code: statusCode,
-                userInfo: [NSLocalizedDescriptionKey: "Máy chủ tạm thời không phản hồi tệp này."]
+                userInfo: [NSLocalizedDescriptionKey: "服务器暂时未响应此文件。"]
             )
             return
         }
@@ -668,7 +668,7 @@ fileprivate final class FastCDNDownloadEngine: NSObject, URLSessionDownloadDeleg
             box.serverError = NSError(
                 domain: "FastDownload",
                 code: -2,
-                userInfo: [NSLocalizedDescriptionKey: "Không thể lưu tệp vào bộ nhớ thiết bị."]
+                userInfo: [NSLocalizedDescriptionKey: "无法将文件保存到设备存储。"]
             )
         }
     }
@@ -688,7 +688,7 @@ fileprivate final class FastCDNDownloadEngine: NSObject, URLSessionDownloadDeleg
                 throwing: NSError(
                     domain: "FastDownload",
                     code: -3,
-                    userInfo: [NSLocalizedDescriptionKey: "Tải tệp không hoàn tất."]
+                    userInfo: [NSLocalizedDescriptionKey: "文件下载未完成。"]
                 )
             )
         }
@@ -787,7 +787,7 @@ fileprivate enum ChatVideoTranscoder {
         throw NSError(
             domain: "VideoTranscode",
             code: -1,
-            userInfo: [NSLocalizedDescriptionKey: "Định dạng video này không hỗ trợ phát trực tuyến. Vui lòng chọn video MP4/MOV khác."]
+            userInfo: [NSLocalizedDescriptionKey: "此视频格式不支持在线播放，请选择其他 MP4/MOV 视频。"]
         )
     }
 }
@@ -813,7 +813,7 @@ fileprivate final class DirectAttachmentDownloadManager: ObservableObject {
     func downloadAndPresentSaveSheet(remoteURLString: String, preferredFileName: String) {
         guard !activeDownloadingKeys.contains(remoteURLString) else { return }
         guard let url = URL(string: remoteURLString) else {
-            errorMessage = "Tệp không hợp lệ."
+            errorMessage = "文件无效。"
             return
         }
 
@@ -846,7 +846,7 @@ fileprivate final class DirectAttachmentDownloadManager: ObservableObject {
             } catch {
                 self.errorMessage = SafeUIMessageSanitizer.clean(
                     error.localizedDescription,
-                    fallback: "Tải tệp về máy thất bại. Vui lòng kiểm tra kết nối mạng."
+                    fallback: "文件下载失败，请检查网络连接。"
                 )
             }
         }
@@ -1233,14 +1233,14 @@ struct NewsTwoTabsContainerView: SwiftUI.View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(SwiftUI.Color.clear)
         .confirmationDialog(
-            "Đăng xuất tài khoản Google khỏi trò chuyện?",
+            "要退出聊天中的 Google 账号吗？",
             isPresented: $showSignOutConfirm,
             titleVisibility: .visible
         ) {
-            SwiftUI.Button("Đăng xuất", role: .destructive) {
+            SwiftUI.Button("退出登录", role: .destructive) {
                 qaVM.signOut()
             }
-            SwiftUI.Button("Huỷ", role: .cancel) {}
+            SwiftUI.Button("取消", role: .cancel) {}
         }
     }
 }
@@ -1400,15 +1400,15 @@ struct LiveChatMessage: Identifiable, Codable, Equatable {
             return text.replacingOccurrences(of: "\n", with: " ")
         }
         if attachmentType == "image" {
-            return "[Hình ảnh]"
+            return "[图片]"
         }
         if attachmentType == "video" {
             return "[Video]"
         }
         if let name = attachmentName, !name.isEmpty {
-            return "[Tệp] \(name)"
+            return "[文件] \(name)"
         }
-        return "[Đính kèm]"
+        return "[附件]"
     }
 }
 
@@ -1472,7 +1472,7 @@ fileprivate actor NetlifyUnknowTokenResolver {
         }
 
         guard let url = URL(string: ChatBackendConfig.netlifyTokenScriptURL) else {
-            throw NSError(domain: "SyncAuth", code: -1, userInfo: [NSLocalizedDescriptionKey: "Cấu hình máy chủ chưa sẵn sàng."])
+            throw NSError(domain: "SyncAuth", code: -1, userInfo: [NSLocalizedDescriptionKey: "服务器配置尚未就绪。"])
         }
 
         var req = URLRequest(url: url)
@@ -1487,16 +1487,16 @@ fileprivate actor NetlifyUnknowTokenResolver {
 
         let (data, response) = try await URLSession.shared.data(for: req)
         guard let http = response as? HTTPURLResponse else {
-            throw NSError(domain: "SyncAuth", code: -2, userInfo: [NSLocalizedDescriptionKey: "Không thể kết nối máy chủ xác thực."])
+            throw NSError(domain: "SyncAuth", code: -2, userInfo: [NSLocalizedDescriptionKey: "无法连接认证服务器。"])
         }
 
         if http.statusCode == 403 {
-            throw NSError(domain: "SyncAuth", code: 403, userInfo: [NSLocalizedDescriptionKey: "Máy chủ từ chối phiên kết nối tạm thời."])
+            throw NSError(domain: "SyncAuth", code: 403, userInfo: [NSLocalizedDescriptionKey: "服务器拒绝了临时连接会话。"])
         }
 
         guard (200...299).contains(http.statusCode),
               let rawBody = String(data: data, encoding: .utf8) else {
-            throw NSError(domain: "SyncAuth", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "Máy chủ xác thực đang bảo trì."])
+            throw NSError(domain: "SyncAuth", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "认证服务器正在维护。"])
         }
 
         if let extracted = Self.extractUnknowVariable(from: rawBody) {
@@ -1505,7 +1505,7 @@ fileprivate actor NetlifyUnknowTokenResolver {
             return extracted
         }
 
-        throw NSError(domain: "SyncAuth", code: -3, userInfo: [NSLocalizedDescriptionKey: "Không nhận được khoá đồng bộ hợp lệ."])
+        throw NSError(domain: "SyncAuth", code: -3, userInfo: [NSLocalizedDescriptionKey: "未收到有效的同步密钥。"])
     }
 
     func invalidateToken() {
@@ -1539,7 +1539,7 @@ fileprivate actor NetlifyUnknowTokenResolver {
     }
 }
 
-// MARK: - BỘ UPLOAD ẢNH / VIDEO / TỆP 100MB THÔNG MINH + TỰ XOAY VÒNG KHO LƯU TRỮ
+// MARK: - 智能图片 / 视频 / 文件 100MB 上传 + 存储轮换
 fileprivate actor GitHubMediaUploader {
     static let shared = GitHubMediaUploader()
 
@@ -1608,7 +1608,7 @@ fileprivate actor GitHubMediaUploader {
 
         let (data, res) = try await URLSession.shared.data(for: req)
         guard let http = res as? HTTPURLResponse else {
-            throw NSError(domain: "MediaShard", code: -1, userInfo: [NSLocalizedDescriptionKey: "Mất kết nối khi khởi tạo phân vùng lưu trữ."])
+            throw NSError(domain: "MediaShard", code: -1, userInfo: [NSLocalizedDescriptionKey: "初始化存储分区时连接已断开。"])
         }
 
         if http.statusCode == 201 || http.statusCode == 200 {
@@ -1625,7 +1625,7 @@ fileprivate actor GitHubMediaUploader {
             }
         }
 
-        throw NSError(domain: "MediaShard", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "Không thể mở rộng phân vùng lưu trữ đám mây."])
+        throw NSError(domain: "MediaShard", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "无法扩展云存储分区。"])
     }
 
     private func resolveOrCreateReleaseID(repoName: String, defaultBranch: String, token: String) async throws -> Int {
@@ -1677,7 +1677,7 @@ fileprivate actor GitHubMediaUploader {
             return id
         }
 
-        throw NSError(domain: "MediaRelease", code: -10, userInfo: [NSLocalizedDescriptionKey: "Không khởi tạo được luồng tải tệp dung lượng lớn."])
+        throw NSError(domain: "MediaRelease", code: -10, userInfo: [NSLocalizedDescriptionKey: "无法初始化大文件上传通道。"])
     }
 
     func uploadAttachment(
@@ -1685,7 +1685,7 @@ fileprivate actor GitHubMediaUploader {
         senderName: String
     ) async throws -> String {
         guard attachment.fileSize <= Int64(ChatBackendConfig.maxAttachmentBytes) else {
-            throw NSError(domain: "MediaUpload", code: 413, userInfo: [NSLocalizedDescriptionKey: "Tệp hoặc video vượt quá 100MB. Vui lòng chọn dung lượng từ 100MB trở xuống."])
+            throw NSError(domain: "MediaUpload", code: 413, userInfo: [NSLocalizedDescriptionKey: "文件或视频超过 100MB，请选择 100MB 以内的内容。"])
         }
 
         var token = try await NetlifyUnknowTokenResolver.shared.resolveGitHubToken()
@@ -1747,7 +1747,7 @@ fileprivate actor GitHubMediaUploader {
                         )
                     }
                 } else {
-                    throw NSError(domain: "MediaUpload", code: -3, userInfo: [NSLocalizedDescriptionKey: "Dữ liệu đính kèm rỗng."])
+                    throw NSError(domain: "MediaUpload", code: -3, userInfo: [NSLocalizedDescriptionKey: "附件数据为空。"])
                 }
 
                 preferredShardStartIndex = index
@@ -1769,7 +1769,7 @@ fileprivate actor GitHubMediaUploader {
         throw lastError ?? NSError(
             domain: "MediaUpload",
             code: 507,
-            userInfo: [NSLocalizedDescriptionKey: "Bộ nhớ đám mây hiện đã đầy, vui lòng thử lại sau."]
+            userInfo: [NSLocalizedDescriptionKey: "云存储已满，请稍后重试。"]
         )
     }
 
@@ -1791,7 +1791,7 @@ fileprivate actor GitHubMediaUploader {
             fileURLToStream = tmp
             tempCreatedURL = tmp
         } else {
-            throw NSError(domain: "MediaUpload", code: -4, userInfo: [NSLocalizedDescriptionKey: "Không đọc được tệp tạm trên thiết bị."])
+            throw NSError(domain: "MediaUpload", code: -4, userInfo: [NSLocalizedDescriptionKey: "无法读取设备上的临时文件。"])
         }
 
         defer {
@@ -1819,7 +1819,7 @@ fileprivate actor GitHubMediaUploader {
 
             let (resData, response) = try await URLSession.shared.upload(for: req, fromFile: fileURLToStream)
             guard let http = response as? HTTPURLResponse else {
-                throw NSError(domain: "MediaUpload", code: -1, userInfo: [NSLocalizedDescriptionKey: "Mất kết nối mạng khi đang tải tệp lên."])
+                throw NSError(domain: "MediaUpload", code: -1, userInfo: [NSLocalizedDescriptionKey: "上传文件时网络连接已断开。"])
             }
 
             if http.statusCode == 201 || http.statusCode == 200 {
@@ -1835,11 +1835,11 @@ fileprivate actor GitHubMediaUploader {
                 token = try await NetlifyUnknowTokenResolver.shared.resolveGitHubToken(forceRefresh: true)
                 continue
             } else {
-                throw NSError(domain: "MediaUpload", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "Máy chủ lưu trữ từ chối tệp này. Vui lòng thử lại."])
+                throw NSError(domain: "MediaUpload", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "存储服务器拒绝了此文件，请重试。"])
             }
         }
 
-        throw NSError(domain: "MediaUpload", code: -2, userInfo: [NSLocalizedDescriptionKey: "Tải tệp lên không thành công."])
+        throw NSError(domain: "MediaUpload", code: -2, userInfo: [NSLocalizedDescriptionKey: "文件上传失败。"])
     }
 
     private func uploadSmallDataToUserFolder(
@@ -1874,7 +1874,7 @@ fileprivate actor GitHubMediaUploader {
 
             let (resData, response) = try await URLSession.shared.data(for: putReq)
             guard let http = response as? HTTPURLResponse else {
-                throw NSError(domain: "MediaUpload", code: -1, userInfo: [NSLocalizedDescriptionKey: "Mất kết nối mạng khi tải ảnh lên."])
+                throw NSError(domain: "MediaUpload", code: -1, userInfo: [NSLocalizedDescriptionKey: "上传图片时网络连接已断开。"])
             }
 
             if http.statusCode == 200 || http.statusCode == 201 {
@@ -1890,11 +1890,11 @@ fileprivate actor GitHubMediaUploader {
                 token = try await NetlifyUnknowTokenResolver.shared.resolveGitHubToken(forceRefresh: true)
                 continue
             } else {
-                throw NSError(domain: "MediaUpload", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "Không thể lưu hình ảnh lên đám mây."])
+                throw NSError(domain: "MediaUpload", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "无法将图片保存到云端。"])
             }
         }
 
-        throw NSError(domain: "MediaUpload", code: -2, userInfo: [NSLocalizedDescriptionKey: "Tải ảnh lên thất bại."])
+        throw NSError(domain: "MediaUpload", code: -2, userInfo: [NSLocalizedDescriptionKey: "图片上传失败。"])
     }
 
     private static func mimeType(for fileName: String) -> String {
@@ -2034,7 +2034,7 @@ fileprivate actor GitHubChatTxtRepository {
 
             let (resData, res) = try await URLSession.shared.data(for: putReq)
             guard let http = res as? HTTPURLResponse else {
-                throw NSError(domain: "ChatSync", code: -1, userInfo: [NSLocalizedDescriptionKey: "Mất kết nối mạng tới máy chủ trò chuyện."])
+                throw NSError(domain: "ChatSync", code: -1, userInfo: [NSLocalizedDescriptionKey: "与聊天服务器的网络连接已断开。"])
             }
 
             if http.statusCode == 200 || http.statusCode == 201 {
@@ -2054,11 +2054,11 @@ fileprivate actor GitHubChatTxtRepository {
                 token = try await NetlifyUnknowTokenResolver.shared.resolveGitHubToken(forceRefresh: true)
                 continue
             } else {
-                throw NSError(domain: "ChatSync", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "Máy chủ chưa thể lưu tin nhắn lúc này. Vui lòng thử lại."])
+                throw NSError(domain: "ChatSync", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "服务器暂时无法保存消息，请重试。"])
             }
         }
 
-        throw NSError(domain: "ChatSync", code: 409, userInfo: [NSLocalizedDescriptionKey: "Đang có nhiều người gửi cùng lúc, vui lòng bấm gửi lại."])
+        throw NSError(domain: "ChatSync", code: 409, userInfo: [NSLocalizedDescriptionKey: "多人同时发送中，请重新点击发送。"])
     }
 
     private func fetchLatestContentAndSHA(token: String) async throws -> (messages: [LiveChatMessage], sha: String?) {
@@ -2266,7 +2266,7 @@ fileprivate struct ChatMediaLibraryPickerSheet: UIViewControllerRepresentable {
                     guard let self = self else { return }
                     guard let sourceURL = tempURL, error == nil else {
                         DispatchQueue.main.async {
-                            self.onError("Không thể đọc video đã chọn.")
+                            self.onError("无法读取所选视频。")
                         }
                         return
                     }
@@ -2276,7 +2276,7 @@ fileprivate struct ChatMediaLibraryPickerSheet: UIViewControllerRepresentable {
                         try FileManager.default.copyItem(at: sourceURL, to: rawCopy)
                     } catch {
                         DispatchQueue.main.async {
-                            self.onError("Không thể sao chép video tạm.")
+                            self.onError("无法复制临时视频。")
                         }
                         return
                     }
@@ -2291,7 +2291,7 @@ fileprivate struct ChatMediaLibraryPickerSheet: UIViewControllerRepresentable {
                             if converted.size > Int64(ChatBackendConfig.maxAttachmentBytes) {
                                 try? FileManager.default.removeItem(at: converted.url)
                                 await MainActor.run {
-                                    self.onError("Video sau khi chuẩn hóa vượt quá 100MB. Vui lòng chọn video ngắn hơn.")
+                                    self.onError("转换后的视频超过 100MB，请选择更短的视频。")
                                 }
                                 return
                             }
@@ -2306,7 +2306,7 @@ fileprivate struct ChatMediaLibraryPickerSheet: UIViewControllerRepresentable {
                         } catch {
                             try? FileManager.default.removeItem(at: rawCopy)
                             await MainActor.run {
-                                self.onError(SafeUIMessageSanitizer.clean(error.localizedDescription, fallback: "Không thể chuẩn hóa video để phát."))
+                                self.onError(SafeUIMessageSanitizer.clean(error.localizedDescription, fallback: "无法转换视频以供播放。"))
                             }
                         }
                     }
@@ -2398,7 +2398,7 @@ fileprivate struct ChatDocumentPickerSheet: UIViewControllerRepresentable {
                             if converted.size > Int64(ChatBackendConfig.maxAttachmentBytes) {
                                 try? FileManager.default.removeItem(at: converted.url)
                                 await MainActor.run {
-                                    self.onError("Video vượt quá giới hạn 100MB.")
+                                    self.onError("视频超过 100MB 限制。")
                                 }
                                 return
                             }
@@ -2411,7 +2411,7 @@ fileprivate struct ChatDocumentPickerSheet: UIViewControllerRepresentable {
                         } catch {
                             try? FileManager.default.removeItem(at: safeTempURL)
                             await MainActor.run {
-                                self.onError("Không thể chuẩn hóa tệp video đã chọn.")
+                                self.onError("无法转换所选视频文件。")
                             }
                         }
                     }
@@ -2420,7 +2420,7 @@ fileprivate struct ChatDocumentPickerSheet: UIViewControllerRepresentable {
 
                 if actualSize > Int64(ChatBackendConfig.maxAttachmentBytes) {
                     try? FileManager.default.removeItem(at: safeTempURL)
-                    onError("Tệp vượt quá giới hạn 100MB. Vui lòng chọn tệp nhỏ hơn.")
+                    onError("文件超过 100MB 限制，请选择更小的文件。")
                     return
                 }
 
@@ -2432,7 +2432,7 @@ fileprivate struct ChatDocumentPickerSheet: UIViewControllerRepresentable {
                     onSelectFile(safeTempURL, actualSize, fileName, nil, false)
                 }
             } catch {
-                onError("Không thể đọc tệp đã chọn.")
+                onError("无法读取所选文件。")
             }
         }
     }
@@ -2484,7 +2484,7 @@ final class GitHubRealtimeChatViewModel: ObservableObject {
         errorBanner = nil
         let clientID = ChatBackendConfig.googleIOSClientID.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clientID.isEmpty, let scheme = OAuthPKCEHelper.reversedClientScheme(from: clientID) else {
-            errorBanner = "Chưa cấu hình đăng nhập Google hợp lệ."
+            errorBanner = "尚未配置有效的 Google 登录。"
             return
         }
 
@@ -2515,14 +2515,14 @@ final class GitHubRealtimeChatViewModel: ObservableObject {
                 }
                 if error != nil {
                     self.isSigningIn = false
-                    self.errorBanner = "Xác thực đăng nhập Google bị gián đoạn."
+                    self.errorBanner = "Google 登录验证已中断。"
                     return
                 }
                 guard let callbackURL = callbackURL,
                       let items = URLComponents(url: callbackURL, resolvingAgainstBaseURL: false)?.queryItems,
                       let code = items.first(where: { $0.name == "code" })?.value else {
                     self.isSigningIn = false
-                    self.errorBanner = "Không nhận được mã xác thực từ Google."
+                    self.errorBanner = "未收到 Google 的验证码。"
                     return
                 }
 
@@ -2557,7 +2557,7 @@ final class GitHubRealtimeChatViewModel: ObservableObject {
             let (data, _) = try await URLSession.shared.data(for: req)
             guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let accessToken = json["access_token"] as? String else {
-                errorBanner = "Xác thực Google thất bại."
+                errorBanner = "Google 验证失败。"
                 return
             }
 
@@ -2582,10 +2582,10 @@ final class GitHubRealtimeChatViewModel: ObservableObject {
                 )
                 setVerifiedUser(user)
             } else {
-                errorBanner = "Tài khoản Google không cung cấp địa chỉ Gmail hợp lệ."
+                errorBanner = "该 Google 账号未提供有效的 Gmail 地址。"
             }
         } catch {
-            errorBanner = "Lỗi kết nối máy chủ Google OAuth."
+            errorBanner = "连接 Google OAuth 服务器出错。"
         }
     }
 
@@ -2597,7 +2597,7 @@ final class GitHubRealtimeChatViewModel: ObservableObject {
 
     func markBeginPreparingVideo() {
         isPreparingLocalMedia = true
-        uploadStatusText = "Đang tối ưu video sang chuẩn MP4 phát mượt..."
+        uploadStatusText = "正在将视频优化为流畅播放的 MP4 格式..."
         errorBanner = nil
     }
 
@@ -2605,7 +2605,7 @@ final class GitHubRealtimeChatViewModel: ObservableObject {
         isPreparingLocalMedia = false
         uploadStatusText = nil
         guard let compressed = ChatImagePreparer.compressForUpload(image) else {
-            errorBanner = "Không thể xử lý ảnh đã chọn."
+            errorBanner = "无法处理所选图片。"
             return
         }
         clearPendingAttachment()
@@ -2805,11 +2805,11 @@ final class GitHubRealtimeChatViewModel: ObservableObject {
                 if let att = attachmentToSend {
                     switch att.kind {
                     case .image:
-                        self.uploadStatusText = "Đang tải hình ảnh lên..."
+                        self.uploadStatusText = "正在上传图片..."
                     case .video:
-                        self.uploadStatusText = "Đang tải video (\(att.formattedSize)) lên..."
+                        self.uploadStatusText = "正在上传视频（\(att.formattedSize)）..."
                     case .file:
-                        self.uploadStatusText = "Đang tải tệp (\(att.formattedSize)) lên..."
+                        self.uploadStatusText = "正在上传文件（\(att.formattedSize)）..."
                     }
 
                     let remoteURL = try await GitHubMediaUploader.shared.uploadAttachment(
@@ -2903,7 +2903,7 @@ final class GitHubRealtimeChatViewModel: ObservableObject {
                 tombstone.isDeleted = true
                 await self.broadcastInstantSignal(tombstone)
             } catch {
-                self.errorBanner = "Không thu hồi được tin nhắn lúc này."
+                self.errorBanner = "暂时无法撤回消息。"
             }
         }
     }
@@ -3069,7 +3069,7 @@ struct GitHubQAForumView: SwiftUI.View {
                 }
             }
             .buttonStyle(CSSBounceButtonStyle())
-            .accessibilityLabel("Quay trở lại Tổng quan")
+            .accessibilityLabel("返回概览")
 
             Spacer()
 
@@ -3096,7 +3096,7 @@ struct GitHubQAForumView: SwiftUI.View {
             }
             .buttonStyle(CSSBounceButtonStyle())
             .disabled(vm.currentUser == nil)
-            .accessibilityLabel("Đăng xuất")
+            .accessibilityLabel("退出登录")
         }
         .padding(.horizontal, 12)
         .padding(.top, 6)
@@ -3147,7 +3147,7 @@ struct GitHubQAForumView: SwiftUI.View {
                     VStack(spacing: 9) {
                         ProgressView()
                             .tint(CSSTheme.primary)
-                        SwiftUI.Text("Đang đồng bộ tin nhắn...")
+                        SwiftUI.Text("正在同步消息...")
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundColor(CSSTheme.subText)
                     }
@@ -3192,11 +3192,11 @@ struct GitHubQAForumView: SwiftUI.View {
                     .foregroundColor(CSSTheme.secondary)
             }
 
-            SwiftUI.Text("Chưa có tin nhắn nào")
+            SwiftUI.Text("暂无消息")
                 .font(.system(size: 16.5, weight: .heavy, design: .rounded))
                 .foregroundColor(CSSTheme.darkText)
 
-            SwiftUI.Text("Hãy đặt câu hỏi, chia sẻ ảnh, video hoặc gửi tệp đính kèm (hỗ trợ tối đa 100MB).")
+            SwiftUI.Text("可以提问、分享图片和视频，或发送附件（最大支持 100MB）。")
                 .font(.system(size: 13.5, weight: .medium))
                 .foregroundColor(CSSTheme.subText)
                 .multilineTextAlignment(.center)
@@ -3224,7 +3224,7 @@ struct GitHubQAForumView: SwiftUI.View {
                     }
                 }
 
-                SwiftUI.Text(vm.isSigningIn ? "Đang xác thực Google..." : "Đăng nhập Google để trò chuyện")
+                SwiftUI.Text(vm.isSigningIn ? "正在验证 Google..." : "登录 Google 后开始聊天")
                     .font(.system(size: 15, weight: .heavy, design: .rounded))
                     .foregroundColor(.white)
             }
@@ -3264,7 +3264,7 @@ struct GitHubQAForumView: SwiftUI.View {
                         .frame(width: 3.5, height: 28)
 
                     VStack(alignment: .leading, spacing: 1) {
-                        SwiftUI.Text("Phản hồi \(reply.cleanDisplayName)")
+                        SwiftUI.Text("回复 \(reply.cleanDisplayName)")
                             .font(.system(size: 11.5, weight: .heavy))
                             .foregroundColor(CSSTheme.secondary)
                         SwiftUI.Text(reply.replySummaryText)
@@ -3299,19 +3299,19 @@ struct GitHubQAForumView: SwiftUI.View {
                     SwiftUI.Button {
                         showPhotoPicker = true
                     } label: {
-                        Label("Chọn Ảnh từ Thư viện", systemImage: "photo.on.rectangle.angled")
+                        Label("从图库选择图片", systemImage: "photo.on.rectangle.angled")
                     }
 
                     SwiftUI.Button {
                         showVideoPicker = true
                     } label: {
-                        Label("Chọn Video từ Thư viện", systemImage: "video.badge.plus")
+                        Label("从图库选择视频", systemImage: "video.badge.plus")
                     }
 
                     SwiftUI.Button {
                         showDocumentPicker = true
                     } label: {
-                        Label("Đính kèm Tệp (Tối đa 100MB)", systemImage: "doc.badge.plus")
+                        Label("添加附件（最大 100MB）", systemImage: "doc.badge.plus")
                     }
                 } label: {
                     ZStack {
@@ -3332,7 +3332,7 @@ struct GitHubQAForumView: SwiftUI.View {
                 MultilineExpandingTextView(
                     text: $vm.inputText,
                     dynamicHeight: $inputFieldHeight,
-                    placeholder: "Nhập tin nhắn...",
+                    placeholder: "输入消息...",
                     minHeight: 38,
                     maxHeight: 118
                 )
@@ -3424,8 +3424,8 @@ struct GitHubQAForumView: SwiftUI.View {
                     .foregroundColor(CSSTheme.darkText)
                     .lineLimit(1)
 
-                let kindLabel = att.kind == .video ? "Video MP4" : (att.kind == .image ? "Hình ảnh" : "Tệp đính kèm")
-                SwiftUI.Text("\(kindLabel) • \(att.formattedSize) • Sẵn sàng gửi")
+                let kindLabel = att.kind == .video ? "Video MP4" : (att.kind == .image ? "图片" : "附件")
+                SwiftUI.Text("\(kindLabel) • \(att.formattedSize) • 准备发送")
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundColor(CSSTheme.secondary)
             }
@@ -3622,7 +3622,7 @@ fileprivate struct LiveChatBubbleRow: SwiftUI.View {
 
                     if !isMe {
                         SwiftUI.Button(action: onReply) {
-                            SwiftUI.Text("Phản hồi")
+                            SwiftUI.Text("回复")
                                 .font(.system(size: 10.5, weight: .bold))
                                 .foregroundColor(CSSTheme.primary)
                         }
@@ -3642,14 +3642,14 @@ fileprivate struct LiveChatBubbleRow: SwiftUI.View {
         SwiftUI.Button {
             onReply()
         } label: {
-            Label("Phản hồi câu này", systemImage: "arrowshape.turn.up.left")
+            Label("回复这条消息", systemImage: "arrowshape.turn.up.left")
         }
 
         if hasText {
             SwiftUI.Button {
                 UIPasteboard.general.string = msg.text
             } label: {
-                Label("Sao chép nội dung chữ", systemImage: "doc.on.doc")
+                Label("复制文字内容", systemImage: "doc.on.doc")
             }
         }
 
@@ -3661,7 +3661,7 @@ fileprivate struct LiveChatBubbleRow: SwiftUI.View {
                     preferredFileName: msg.attachmentName ?? fallbackName
                 )
             } label: {
-                Label("Tải về máy", systemImage: "arrow.down.circle")
+                Label("下载到设备", systemImage: "arrow.down.circle")
             }
         }
 
@@ -3669,7 +3669,7 @@ fileprivate struct LiveChatBubbleRow: SwiftUI.View {
             SwiftUI.Button(role: .destructive) {
                 onDelete()
             } label: {
-                Label("Thu hồi nội dung", systemImage: "trash")
+                Label("撤回内容", systemImage: "trash")
             }
         }
     }
@@ -3774,7 +3774,7 @@ fileprivate struct ChatStyledAttachmentVideoView: SwiftUI.View {
                                         .foregroundColor(.white)
                                 }
 
-                                SwiftUI.Text("Đang mở video...")
+                                SwiftUI.Text("正在打开视频...")
                                     .font(.system(size: 11.5, weight: .bold))
                                     .foregroundColor(.white)
                                     .padding(.horizontal, 10)
@@ -3805,7 +3805,7 @@ fileprivate struct ChatStyledAttachmentVideoView: SwiftUI.View {
                                 }
 
                                 if loadFailed {
-                                    SwiftUI.Text("Chạm để thử lại")
+                                    SwiftUI.Text("轻点重试")
                                         .font(.system(size: 11.5, weight: .bold))
                                         .foregroundColor(.white)
                                         .padding(.horizontal, 10)
@@ -3939,7 +3939,7 @@ fileprivate struct ChatStyledAttachmentImageView: SwiftUI.View {
                         SwiftUI.Image(systemName: "photo.badge.exclamationmark")
                             .font(.system(size: 22, weight: .bold))
                             .foregroundColor(CSSTheme.primary)
-                        SwiftUI.Text("Không tải được ảnh")
+                        SwiftUI.Text("图片加载失败")
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundColor(CSSTheme.subText)
                     }
@@ -3949,7 +3949,7 @@ fileprivate struct ChatStyledAttachmentImageView: SwiftUI.View {
                     HStack(spacing: 8) {
                         ProgressView()
                             .tint(CSSTheme.primary)
-                        SwiftUI.Text("Đang tải ảnh...")
+                        SwiftUI.Text("正在加载图片...")
                             .font(.system(size: 12.5, weight: .semibold))
                             .foregroundColor(CSSTheme.subText)
                     }
@@ -3996,7 +3996,7 @@ fileprivate struct ChatFileAttachmentCard: SwiftUI.View {
         if let bytes = fileSize, bytes > 0 {
             return ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
         }
-        return "Tệp đính kèm"
+        return "附件"
     }
 
     private var isDownloading: Bool {
@@ -4048,11 +4048,11 @@ fileprivate struct ChatFileAttachmentCard: SwiftUI.View {
                         .lineLimit(1)
 
                     if isDownloading {
-                        SwiftUI.Text("Đang tải tốc độ cao... \(Int(progressValue * 100))%")
+                        SwiftUI.Text("正在高速下载... \(Int(progressValue * 100))%")
                             .font(.system(size: 11, weight: .bold))
                             .foregroundColor(isMe ? .white.opacity(0.92) : CSSTheme.primary)
                     } else {
-                        SwiftUI.Text("\(sizeLabel) • Chạm để tải ngay")
+                        SwiftUI.Text("\(sizeLabel) • 轻点立即下载")
                             .font(.system(size: 11, weight: .semibold))
                             .foregroundColor(isMe ? .white.opacity(0.86) : CSSTheme.subText)
                     }
@@ -4162,7 +4162,7 @@ fileprivate struct FullScreenChatImageViewer: SwiftUI.View {
             if didSaveToast {
                 VStack {
                     Spacer()
-                    SwiftUI.Text("Đã lưu ảnh vào Thư viện")
+                    SwiftUI.Text("图片已保存到图库")
                         .font(.system(size: 13.5, weight: .bold))
                         .foregroundColor(.white)
                         .padding(.horizontal, 16)
@@ -4350,30 +4350,30 @@ struct SystemCheckDashboardView: SwiftUI.View {
 
     private var shortcutsSection: some SwiftUI.View {
         SkySectionCard(
-            title: "CÁC PHÍM TẮT CẦN THIẾT",
+            title: "必需的快捷指令",
             icon: "bolt.circle.fill",
             color: CSSTheme.primary
         ) {
             ShortcutLinkRow(
-                title: "Phím tắt Tắt 4G",
-                buttonTitle: "Nhận",
+                title: "关闭 4G 快捷指令",
+                buttonTitle: "获取",
                 icon: "antenna.radiowaves.left.and.right.slash",
                 color: CSSTheme.secondary,
                 urlString: "https://www.icloud.com/shortcuts/ee47f3710b02435883faa746c7355236"
             )
 
             ShortcutLinkRow(
-                title: "Phím tắt Bật 4G",
-                buttonTitle: "Nhận",
+                title: "开启 4G 快捷指令",
+                buttonTitle: "获取",
                 icon: "antenna.radiowaves.left.and.right",
                 color: CSSTheme.primary,
                 urlString: "https://www.icloud.com/shortcuts/10bd8bb0aa1540c4b1221182b835fc43"
             )
 
             ShortcutLinkRow(
-                title: "Làm mới 4g 6h Local…",
-                subtitle: "Tự động làm mới all app qua 4g lúc 6h sáng hằng ngày LocalDevVPN",
-                buttonTitle: "Nhận",
+                title: "4G 刷新 6 点 Local…",
+                subtitle: "每天早上 6 点通过 4G 自动刷新所有应用（LocalDevVPN）",
+                buttonTitle: "获取",
                 icon: "clock.arrow.2.circlepath",
                 color: CSSTheme.green,
                 urlString: "https://www.icloud.com/shortcuts/d6644e34ee2d4f6c9952298532993e6e"
@@ -4381,8 +4381,8 @@ struct SystemCheckDashboardView: SwiftUI.View {
 
             ShortcutActionRow(
                 title: "Egern VPN",
-                subtitle: "Hướng dẫn cài đặt VPN Egern & Phím tắt thay thế LocalDevVPN (đã bị xoá khỏi App Store)",
-                buttonTitle: "Xem",
+                subtitle: "Egern VPN 安装指南与替代 LocalDevVPN 的快捷指令（LocalDevVPN 已从 App Store 下架）",
+                buttonTitle: "查看",
                 icon: "network.badge.shield.half.filled",
                 color: CSSTheme.magenta,
                 action: {
@@ -4394,23 +4394,23 @@ struct SystemCheckDashboardView: SwiftUI.View {
 
     private var automationGuideSection: some SwiftUI.View {
         SkySectionCard(
-            title: "HƯỚNG DẪN TỰ ĐỘNG HÓA",
+            title: "自动化指南",
             icon: "bell.badge.fill",
             color: CSSTheme.secondary
         ) {
             VStack(spacing: 22) {
                 RemoteGuideImageView(
                     urlString: ChatBackendConfig.guideStep1ImageURL,
-                    caption: "Mở Phím Tắt mục Auto Refresh 4G Local… (Auto Refresh 4G Egern) và nhấn vào dấu xổ xuống:",
-                    loadingText: "Đang tải ảnh...",
-                    errorText: "Không tải được ảnh. Vui lòng kiểm tra mạng."
+                    caption: "打开快捷指令中的 Auto Refresh 4G Local…（Auto Refresh 4G Egern），点按展开箭头：",
+                    loadingText: "正在加载图片...",
+                    errorText: "图片加载失败，请检查网络。"
                 )
 
                 RemoteGuideImageView(
                     urlString: ChatBackendConfig.guideStep2ImageURL,
-                    caption: "Bật nút Tự động hóa:",
-                    loadingText: "Đang tải ảnh...",
-                    errorText: "Không tải được ảnh. Vui lòng kiểm tra mạng."
+                    caption: "打开自动化开关：",
+                    loadingText: "正在加载图片...",
+                    errorText: "图片加载失败，请检查网络。"
                 )
             }
         }
@@ -4418,12 +4418,12 @@ struct SystemCheckDashboardView: SwiftUI.View {
 
     private var shortcutVideoGuideSection: some SwiftUI.View {
         SkySectionCard(
-            title: "HƯỚNG DẪN VIDEO PHÍM TẮT",
+            title: "快捷指令视频指南",
             icon: "play.rectangle.fill",
             color: CSSTheme.primary
         ) {
             VStack(alignment: .leading, spacing: 14) {
-                SwiftUI.Text("Nếu phím tắt tải về không tương thích với phiên bản iOS trên máy của bạn, bạn có thể xem video bên dưới để tự tạo phím tắt.")
+                SwiftUI.Text("如果下载的快捷指令与你设备上的 iOS 版本不兼容，可以观看下方视频自行创建快捷指令。")
                     .font(.system(size: 14.5, weight: .semibold))
                     .foregroundColor(CSSTheme.pureBlack)
                     .fixedSize(horizontal: false, vertical: true)
@@ -4618,7 +4618,7 @@ struct IPhone14VerticalVideoFrameView: SwiftUI.View {
                     HStack(spacing: 6) {
                         SwiftUI.Image(systemName: "hand.tap.fill")
                             .font(.system(size: 13, weight: .bold))
-                        SwiftUI.Text("Chạm để phát video hướng dẫn")
+                        SwiftUI.Text("轻点播放指南视频")
                             .font(.system(size: 13.5, weight: .bold))
                     }
                     .foregroundColor(.white)
@@ -5041,7 +5041,7 @@ struct EgernSetupGuidePageView: SwiftUI.View {
                         .foregroundColor(.white)
                 }
 
-                SwiftUI.Text("Hướng dẫn Egern VPN")
+                SwiftUI.Text("Egern VPN 指南")
                     .font(.system(size: 18, weight: .heavy, design: .rounded))
                     .foregroundColor(.white)
                     .lineLimit(1)
@@ -5050,7 +5050,7 @@ struct EgernSetupGuidePageView: SwiftUI.View {
                 Spacer(minLength: 0)
             }
 
-            SwiftUI.Text("Giải pháp thay thế chính thức cho LocalDevVPN để làm mới ứng dụng qua 4G")
+            SwiftUI.Text("通过 4G 刷新应用的 LocalDevVPN 官方替代方案")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundColor(.white.opacity(0.95))
                 .fixedSize(horizontal: false, vertical: true)
@@ -5071,17 +5071,17 @@ struct EgernSetupGuidePageView: SwiftUI.View {
 
     private var whyEgernCard: some SwiftUI.View {
         SkySectionCard(
-            title: "VÌ SAO DÙNG EGERN VPN?",
+            title: "为什么使用 EGERN VPN？",
             icon: "info.circle.fill",
             color: CSSTheme.magenta
         ) {
             VStack(alignment: .leading, spacing: 8) {
-                SwiftUI.Text("Hiện tại ứng dụng **LocalDevVPN đã bị xoá khỏi App Store**, nên những máy mới cài hoặc lỡ xoá sẽ không thể tải lại được nữa.")
+                SwiftUI.Text("目前 **LocalDevVPN 已从 App Store 下架**，新安装或误删的设备无法再重新下载。")
                     .font(.system(size: 14, weight: .medium))
                     .foregroundColor(CSSTheme.pureBlack)
                     .fixedSize(horizontal: false, vertical: true)
 
-                SwiftUI.Text("Vì vậy, chúng ta sử dụng **Egern VPN** kết hợp tệp cấu hình **SideStore.yaml** để tạo kết nối nội bộ giúp SideStore làm mới ứng dụng qua Wi-Fi và 4G ổn định tương đương LocalDevVPN.")
+                SwiftUI.Text("因此，我们使用 **Egern VPN** 配合配置文件 **SideStore.yaml** 建立本地连接，让 SideStore 通过 Wi-Fi 和 4G 稳定刷新应用，效果与 LocalDevVPN 相当。")
                     .font(.system(size: 14, weight: .medium))
                     .foregroundColor(CSSTheme.subText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -5099,17 +5099,17 @@ struct EgernSetupGuidePageView: SwiftUI.View {
 
     private var step1DownloadCard: some SwiftUI.View {
         SkySectionCard(
-            title: "BƯỚC 1: TẢI EGERN BẢN CŨ (2.21.0)",
+            title: "第 1 步：下载旧版 EGERN（2.21.0）",
             icon: "1.circle.fill",
             color: CSSTheme.primary
         ) {
             VStack(alignment: .leading, spacing: 8) {
-                SwiftUI.Text("⚠️ Phiên bản **Egern** mới nhất trên App Store đã loại bỏ tính năng Loopback, nên bạn không tải trực tiếp từ App Store.")
+                SwiftUI.Text("⚠️ App Store 上的最新版 **Egern** 已移除 Loopback 功能，因此不要直接从 App Store 下载。")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundColor(CSSTheme.red)
                     .fixedSize(horizontal: false, vertical: true)
 
-                SwiftUI.Text("Hãy chuyển qua tab **“Sửa Lỗi”**, tìm mục **“Guide: Tải App Bản Cũ Hoặc Đã Bị Xóa Khỏi AppStore”** và làm theo hướng dẫn để tải về **Egern bản cũ phiên bản 2.21.0**.")
+                SwiftUI.Text("切换到 **“修复问题”** 标签页，找到 **“Guide：下载旧版或已从 AppStore 下架的应用”** 一项，按照指南下载 **旧版 Egern 2.21.0**。")
                     .font(.system(size: 14, weight: .medium))
                     .foregroundColor(CSSTheme.pureBlack)
                     .fixedSize(horizontal: false, vertical: true)
@@ -5127,18 +5127,18 @@ struct EgernSetupGuidePageView: SwiftUI.View {
 
     private var step2SaveYamlFileCard: some SwiftUI.View {
         SkySectionCard(
-            title: "BƯỚC 2: TẢI CẤU HÌNH LƯU VÀO TỆP",
+            title: "第 2 步：下载配置文件并保存到“文件”",
             icon: "2.circle.fill",
             color: CSSTheme.secondary
         ) {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
-                    SwiftUI.Text("• Nhấn nút bên dưới để tải tệp cấu hình **SideStore.yaml** về máy.")
+                    SwiftUI.Text("• 点按下方按钮，将配置文件 **SideStore.yaml** 下载到设备。")
                         .font(.system(size: 13.5, weight: .medium))
                         .foregroundColor(CSSTheme.pureBlack)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    SwiftUI.Text("• Khi cửa sổ **Tệp** hiện lên, chọn thư mục bạn muốn (ví dụ: Trên **“iPhone của tôi”** hoặc **“Tải về”**) rồi nhấn **Lưu** ở góc trên cùng bên phải.")
+                    SwiftUI.Text("• 出现 **“文件”** 窗口后，选择目标文件夹（例如 **“我的 iPhone”** 或 **“下载”**），然后点按右上角的 **存储**。")
                         .font(.system(size: 13.5, weight: .medium))
                         .foregroundColor(CSSTheme.subText)
                         .fixedSize(horizontal: false, vertical: true)
@@ -5156,7 +5156,7 @@ struct EgernSetupGuidePageView: SwiftUI.View {
                             SwiftUI.Image(systemName: "arrow.down.doc.fill")
                                 .font(.system(size: 16, weight: .bold))
                         }
-                        SwiftUI.Text(exporter.isDownloadingYaml ? "Đang tải SideStore.yaml..." : "Tải SideStore.yaml • Lưu vào Tệp")
+                        SwiftUI.Text(exporter.isDownloadingYaml ? "正在下载 SideStore.yaml..." : "下载 SideStore.yaml • 保存到“文件”")
                             .font(.system(size: 14.5, weight: .heavy, design: .rounded))
                     }
                     .foregroundColor(.white)
@@ -5174,36 +5174,36 @@ struct EgernSetupGuidePageView: SwiftUI.View {
 
     private var step3ImportProfileCard: some SwiftUI.View {
         SkySectionCard(
-            title: "BƯỚC 3: NHẬP HỒ SƠ & BẬT VPN TRONG EGERN",
+            title: "第 3 步：在 EGERN 中导入配置文件并开启 VPN",
             icon: "3.circle.fill",
             color: CSSTheme.magenta
         ) {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
-                    SwiftUI.Text("1. Mở ứng dụng **Egern** lên.")
+                    SwiftUI.Text("1. 打开 **Egern** 应用。")
                         .font(.system(size: 13.5, weight: .medium))
                         .foregroundColor(CSSTheme.pureBlack)
 
-                    SwiftUI.Text("2. Nhấn vào nút dấu cộng **(+)** ở **góc dưới cùng bên phải** màn hình.")
-                        .font(.system(size: 13.5, weight: .medium))
-                        .foregroundColor(CSSTheme.pureBlack)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    SwiftUI.Text("3. Chọn mục **Nhập hồ sơ**.")
-                        .font(.system(size: 13.5, weight: .medium))
-                        .foregroundColor(CSSTheme.pureBlack)
-
-                    SwiftUI.Text("4. Tìm và chọn tệp **SideStore.yaml** vừa lưu vào **Tệp** ở Bước 2.")
+                    SwiftUI.Text("2. 点按屏幕**右下角**的加号 **(+)** 按钮。")
                         .font(.system(size: 13.5, weight: .medium))
                         .foregroundColor(CSSTheme.pureBlack)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    SwiftUI.Text("5. Sau khi nhập tệp xong, tích chọn vào SideStore.yaml vừa nhập. Sau đó chuyển qua tab **Phân tích** rồi nhấn nút **“Bắt đầu”** ở trên cùng.")
+                    SwiftUI.Text("3. 选择 **导入配置文件**。")
+                        .font(.system(size: 13.5, weight: .medium))
+                        .foregroundColor(CSSTheme.pureBlack)
+
+                    SwiftUI.Text("4. 找到并选择第 2 步刚保存到 **“文件”** 的 **SideStore.yaml**。")
                         .font(.system(size: 13.5, weight: .medium))
                         .foregroundColor(CSSTheme.pureBlack)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    SwiftUI.Text("6. Khi hiện thông báo, nhấn **Cho phép (Allow)** và **nhập mật khẩu màn hình** iPhone để hoàn tất thêm cấu hình VPN.")
+                    SwiftUI.Text("5. 导入完成后，勾选刚导入的 SideStore.yaml，然后切换到 **分析** 标签页，点按顶部的 **“开始”** 按钮。")
+                        .font(.system(size: 13.5, weight: .medium))
+                        .foregroundColor(CSSTheme.pureBlack)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    SwiftUI.Text("6. 出现提示时，点按 **允许 (Allow)** 并**输入 iPhone 锁屏密码**，完成 VPN 配置添加。")
                         .font(.system(size: 13.5, weight: .medium))
                         .foregroundColor(CSSTheme.pureBlack)
                         .fixedSize(horizontal: false, vertical: true)
@@ -5218,9 +5218,9 @@ struct EgernSetupGuidePageView: SwiftUI.View {
                 )
 
                 ShortcutActionRow(
-                    title: "Mở ứng dụng Egern",
-                    subtitle: "Nhấn để chuyển nhanh sang Egern và thực hiện Nhập hồ sơ",
-                    buttonTitle: "Mở",
+                    title: "打开 Egern 应用",
+                    subtitle: "点按快速切换到 Egern 并导入配置文件",
+                    buttonTitle: "打开",
                     icon: "arrow.up.forward.app.fill",
                     color: CSSTheme.magenta
                 ) {
@@ -5233,18 +5233,18 @@ struct EgernSetupGuidePageView: SwiftUI.View {
 
     private var step4ShortcutCard: some SwiftUI.View {
         SkySectionCard(
-            title: "BƯỚC 4: PHÍM TẮT TỰ ĐỘNG HÓA EGERN",
+            title: "第 4 步：EGERN 自动化快捷指令",
             icon: "4.circle.fill",
             color: CSSTheme.green
         ) {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
-                    SwiftUI.Text("• Tải **Phím tắt Egern** ở bên dưới, sau đó quay lại tab **Tổng quan** để xem hướng dẫn kích hoạt tự động cho phím tắt.")
+                    SwiftUI.Text("• 下载下方的 **Egern 快捷指令**，然后返回 **概览** 标签页查看快捷指令自动触发指南。")
                         .font(.system(size: 13.5, weight: .medium))
                         .foregroundColor(CSSTheme.pureBlack)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    SwiftUI.Text("• Chạy thử phím tắt 2 lần. Nếu xuất hiện thông báo yêu cầu cấp quyền, hãy nhấn **Cho phép** (hoặc **Luôn cho phép**).")
+                    SwiftUI.Text("• 试运行快捷指令 2 次。如果出现权限请求提示，请点按 **允许**（或 **始终允许**）。")
                         .font(.system(size: 13.5, weight: .medium))
                         .foregroundColor(CSSTheme.subText)
                         .fixedSize(horizontal: false, vertical: true)
@@ -5259,9 +5259,9 @@ struct EgernSetupGuidePageView: SwiftUI.View {
                 )
 
                 ShortcutLinkRow(
-                    title: "Làm mới 4g 7h Egern",
-                    subtitle: "Phím tắt tự động làm mới all app qua 4g lúc 7h sáng hằng ngày với Egern",
-                    buttonTitle: "Nhận",
+                    title: "4G 刷新 7 点 Egern",
+                    subtitle: "每天早上 7 点通过 4G 使用 Egern 自动刷新所有应用的快捷指令",
+                    buttonTitle: "获取",
                     icon: "clock.arrow.2.circlepath",
                     color: CSSTheme.green,
                     urlString: egernShortcutURL
