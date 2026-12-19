@@ -1131,13 +1131,7 @@ private struct SettingsPairingSheetView: SwiftUI.View {
                 set: { if !$0 { wirelessVM.pinCode = nil } }
             )) {
                 if let pin = wirelessVM.pinCode {
-                    if #available(iOS 16.0, tvOS 16.0, *) {
-                        WirelessPairPinDialog(pin: pin) { wirelessVM.pinCode = nil }
-                            .presentationDetents([.fraction(0.45), .medium])
-                            .presentationDragIndicator(.visible)
-                    } else {
-                        WirelessPairPinDialog(pin: pin) { wirelessVM.pinCode = nil }
-                    }
+                    WirelessPairPinDialog(pin: pin) { wirelessVM.pinCode = nil }
                 }
             }
             .sheet(isPresented: $isExportSheetPresented) {
@@ -2375,8 +2369,8 @@ private extension SettingsViewController {
         let alert = UIAlertController(
             title: loopbackOn ? "回环模式已开" : "回环模式已关",
             message: loopbackOn
-                ? "已切换为回环连接（useLocalVPN 关）。请完全退出 SideStore 后重新打开，再连接回环刷新。"
-                : "已切换为 LocalDevVPN（useLocalVPN 开）。请完全退出 SideStore 后重新打开，再连接 LocalDevVPN 刷新。",
+                ? "已切换为回环连接（本地 VPN 关）。请完全退出 SideStore 后重新打开，再连接回环刷新。"
+                : "已切换为 LocalDevVPN（本地 VPN 开）。请完全退出 SideStore 后重新打开，再连接 LocalDevVPN 刷新。",
             preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "好", style: .default))
         self.present(alert, animated: true)
