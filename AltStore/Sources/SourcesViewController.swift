@@ -573,8 +573,14 @@ private struct OverviewIPhone14VerticalVideoFrameView: SwiftUI.View {
 
     private var posterPreviewLayer: some SwiftUI.View {
         SwiftUI.Button {
-            withAnimation(.easeInOut(duration: 0.2)) {
-                isPlayerActive = true
+            // YouTube Shorts embed renders black in WKWebView; open externally instead.
+            if case .youtube(let videoID) = source,
+               let url = URL(string: "https://www.youtube.com/shorts/\(videoID)") {
+                UIApplication.shared.open(url)
+            } else {
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    isPlayerActive = true
+                }
             }
         } label: {
             ZStack {
@@ -631,7 +637,7 @@ private struct OverviewIPhone14VerticalVideoFrameView: SwiftUI.View {
                     HStack(spacing: 6) {
                         SwiftUI.Image(systemName: "hand.tap.fill")
                             .font(.system(size: 13, weight: .bold))
-                        SwiftUI.Text("点击播放指南视频")
+                        SwiftUI.Text("在 YouTube 播放")
                             .font(.system(size: 13.5, weight: .bold))
                     }
                     .foregroundColor(.white)

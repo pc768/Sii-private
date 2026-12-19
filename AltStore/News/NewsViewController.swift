@@ -946,12 +946,40 @@ fileprivate final class GuideImageCacheManager: @unchecked Sendable {
                 if let cached = self.cachedImage(for: urlString) {
                     return cached
                 }
-                do {
-                    let req = URLRequest(url: url)
-                    let (data, response) = try await self.session.data(for: req)
-                    if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode >= 400 {
-                        return nil
+                // Normalize GitHub blob links and retry: chat images live on
+                // GitHub raw/release hosts, which can 404 from stale cache.
+                var candidates: [URL] = [url]
+                let raw = urlString.trimmingCharacters(in: .whitespacesAndNewlines)
+                if raw.contains("github.com/") && raw.contains("/blob/") {
+                    let converted = raw
+                        .replacingOccurrences(of: "https://github.com/", with: "https://raw.githubusercontent.com/")
+                        .replacingOccurrences(of: "/blob/", with: "/")
+                    if let u = URL(string: converted) { candidates.insert(u, at: 0) }
+                }
+                if let encoded = raw.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
+                   let u = URL(string: encoded), !candidates.contains(u) {
+                    candidates.append(u)
+                }
+                var lastData: Data? = nil
+                for attempt in 0..<3 {
+                    let candidate = candidates[min(attempt, candidates.count - 1)]
+                    var req = URLRequest(url: candidate)
+                    req.timeoutInterval = 30
+                    req.cachePolicy = attempt == 0 ? .returnCacheDataElseLoad : .reloadIgnoringLocalCacheData
+                    req.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15", forHTTPHeaderField: "User-Agent")
+                    do {
+                        let (data, response) = try await self.session.data(for: req)
+                        if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode >= 400 {
+                            continue
+                        }
+                        lastData = data
+                        break
+                    } catch {
+                        continue
                     }
+                }
+                do {
+                    guard let data = lastData else { return nil }
                     let options: [CFString: Any] = [kCGImageSourceShouldCache: false]
                     guard let source = CGImageSourceCreateWithData(data as CFData, options as CFDictionary) else {
                         if let rawImage = UIImage(data: data) {
