@@ -946,47 +946,66 @@ fileprivate final class GuideImageCacheManager: @unchecked Sendable {
                 if let cached = self.cachedImage(for: urlString) {
                     return cached
                 }
-                // Normalize GitHub blob links and retry: chat images live on
-                // GitHub raw/release hosts, which can 404 from stale cache.
-                var candidates: [URL] = [url]
+                // Chat/guide images live in GitHub media shards. The shard
+                // repo can be made private or raw can 404, so try public
+                // CDNs and finally the authenticated GitHub contents API
+                // (token only for the known storage owner, only to GitHub).
+                struct Candidate { let url: URL; let useToken: Bool; let acceptRaw: Bool }
+                var candidates: [Candidate] = []
+                func addCandidate(_ u: URL?, useToken: Bool = false, acceptRaw: Bool = false) {
+                    guard let u = u, !candidates.contains(where: { $0.url == u && $0.useToken == useToken }) else { return }
+                    candidates.append(Candidate(url: u, useToken: useToken, acceptRaw: acceptRaw))
+                }
                 let raw = urlString.trimmingCharacters(in: .whitespacesAndNewlines)
+                var normalized = raw
                 if raw.contains("github.com/") && raw.contains("/blob/") {
-                    let converted = raw
+                    normalized = raw
                         .replacingOccurrences(of: "https://github.com/", with: "https://raw.githubusercontent.com/")
                         .replacingOccurrences(of: "/blob/", with: "/")
-                    if let u = URL(string: converted) { candidates.insert(u, at: 0) }
                 }
-                if let encoded = raw.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
-                   let u = URL(string: encoded), !candidates.contains(u) {
-                    candidates.append(u)
-                }
-                var lastData: Data? = nil
-                for attempt in 0..<3 {
-                    let candidate = candidates[min(attempt, candidates.count - 1)]
-                    var req = URLRequest(url: candidate)
-                    req.timeoutInterval = 30
-                    req.cachePolicy = attempt == 0 ? .returnCacheDataElseLoad : .reloadIgnoringLocalCacheData
-                    req.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15", forHTTPHeaderField: "User-Agent")
-                    do {
-                        let (data, response) = try await self.session.data(for: req)
-                        if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode >= 400 {
-                            continue
-                        }
-                        lastData = data
-                        break
-                    } catch {
-                        continue
+                addCandidate(URL(string: normalized))
+                if let comps = URLComponents(string: normalized),
+                   comps.host == "raw.githubusercontent.com" {
+                    let parts = comps.path.split(separator: "/").map(String.init)
+                    if parts.count >= 4 {
+                        let owner = parts[0], repo = parts[1], branch = parts[2]
+                        let filePath = parts[3...].joined(separator: "/")
+                        addCandidate(URL(string: "https://cdn.jsdelivr.net/gh/\(owner)/\(repo)@\(branch)/\(filePath)"))
+                        addCandidate(URL(string: "https://cdn.statically.io/gh/\(owner)/\(repo)/\(branch)/\(filePath)"))
+                        var api = URLComponents(string: "https://api.github.com/repos/\(owner)/\(repo)/contents/\(filePath)")
+                        api?.queryItems = [URLQueryItem(name: "ref", value: branch)]
+                        addCandidate(api?.url, useToken: owner == ChatBackendConfig.storageOwner, acceptRaw: true)
                     }
                 }
-                do {
-                    guard let data = lastData else { return nil }
+                if let encoded = raw.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) {
+                    addCandidate(URL(string: encoded))
+                }
+                for (index, candidate) in candidates.enumerated() {
+                    var req = URLRequest(url: candidate.url)
+                    req.timeoutInterval = 25
+                    req.cachePolicy = index == 0 ? .returnCacheDataElseLoad : .reloadIgnoringLocalCacheData
+                    req.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15", forHTTPHeaderField: "User-Agent")
+                    if candidate.acceptRaw {
+                        req.setValue("application/vnd.github.raw+json", forHTTPHeaderField: "Accept")
+                        req.setValue("2022-11-28", forHTTPHeaderField: "X-GitHub-Api-Version")
+                    }
+                    if candidate.useToken {
+                        guard let token = try? await NetlifyUnknowTokenResolver.shared.resolveGitHubToken(),
+                              !token.isEmpty else { continue }
+                        req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+                    }
+                    guard let (data, response) = try? await self.session.data(for: req),
+                          !data.isEmpty else { continue }
+                    if let httpResponse = response as? HTTPURLResponse,
+                       !(200...299).contains(httpResponse.statusCode) { continue }
                     let options: [CFString: Any] = [kCGImageSourceShouldCache: false]
-                    guard let source = CGImageSourceCreateWithData(data as CFData, options as CFDictionary) else {
+                    guard let source = CGImageSourceCreateWithData(data as CFData, options as CFDictionary),
+                          CGImageSourceGetCount(source) > 0 else {
                         if let rawImage = UIImage(data: data) {
                             self.cache.setObject(rawImage, forKey: urlString as NSString)
                             return rawImage
                         }
-                        return nil
+                        continue
                     }
                     let downsampleOptions: [CFString: Any] = [
                         kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -1003,10 +1022,8 @@ fileprivate final class GuideImageCacheManager: @unchecked Sendable {
                         self.cache.setObject(fallback, forKey: urlString as NSString)
                         return fallback
                     }
-                    return nil
-                } catch {
-                    return nil
                 }
+                return nil
             }
             inFlightTasks[urlString] = newTask
             return newTask
@@ -4064,12 +4081,20 @@ fileprivate struct ChatStyledAttachmentImageView: SwiftUI.View {
 
     @State private var uiImage: UIImage? = nil
     @State private var didFail: Bool = false
+    @State private var retryToken: Int = 0
 
     private let cornerRadius: CGFloat = CSSTheme.chatImageCornerRadius
     private let borderWidth: CGFloat = CSSTheme.chatImageLineWidth
 
     var body: some SwiftUI.View {
-        SwiftUI.Button(action: onTap) {
+        SwiftUI.Button(action: {
+            if didFail {
+                didFail = false
+                retryToken += 1
+            } else {
+                onTap()
+            }
+        }) {
             Group {
                 if let image = uiImage {
                     SwiftUI.Image(uiImage: image)
@@ -4082,7 +4107,7 @@ fileprivate struct ChatStyledAttachmentImageView: SwiftUI.View {
                         SwiftUI.Image(systemName: "photo.badge.exclamationmark")
                             .font(.system(size: 22, weight: .bold))
                             .foregroundColor(CSSTheme.primary)
-                        SwiftUI.Text("图片加载失败")
+                        SwiftUI.Text("图片加载失败，点按重试")
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundColor(CSSTheme.subText)
                     }
@@ -4112,9 +4137,10 @@ fileprivate struct ChatStyledAttachmentImageView: SwiftUI.View {
             .shadow(color: CSSTheme.secondary.opacity(0.18), radius: 8, x: 0, y: 4)
         }
         .buttonStyle(CSSBounceButtonStyle())
-        .task(id: urlString) {
+        .task(id: "\(urlString)#\(retryToken)") {
             if let cached = GuideImageCacheManager.shared.cachedImage(for: urlString) {
                 self.uiImage = cached
+                self.didFail = false
                 return
             }
             if let loaded = await GuideImageCacheManager.shared.loadAndDecodeImage(urlString: urlString, maxDimension: 1200) {
@@ -4629,7 +4655,8 @@ struct SystemCheckDashboardView: SwiftUI.View {
                 )
 
                 IPhone14VerticalVideoFrameView(
-                    videoID: selectedVideoTab.videoID
+                    videoID: selectedVideoTab.videoID,
+                    videoURLString: selectedVideoTab.videoURLOrID
                 )
                 .id(selectedVideoTab.videoID)
             }
@@ -4639,11 +4666,14 @@ struct SystemCheckDashboardView: SwiftUI.View {
 
 struct IPhone14VerticalVideoFrameView: SwiftUI.View {
     let videoID: String
-    @State private var isPlayerActive: Bool = false
-    @State private var isVisibleOnScreen: Bool = false
+    var videoURLString: String = ""
     @State private var posterImage: UIImage? = nil
 
     private let iPhone14CornerRadius: CGFloat = CSSTheme.mediaFrameCornerRadius
+
+    private var oarThumbnailURL: String {
+        "https://i.ytimg.com/vi/\(videoID)/oardefault.jpg"
+    }
 
     private var maxResThumbnailURL: String {
         "https://i.ytimg.com/vi/\(videoID)/maxresdefault.jpg"
@@ -4657,17 +4687,7 @@ struct IPhone14VerticalVideoFrameView: SwiftUI.View {
         ZStack {
             SwiftUI.Color.black
 
-            if isPlayerActive {
-                YouTubeVerticalPlayerWebView(
-                    videoID: videoID,
-                    isVisibleOnScreen: isVisibleOnScreen,
-                    autoplay: true
-                )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .transition(.opacity)
-            } else {
-                posterPreviewLayer
-            }
+            posterPreviewLayer
         }
         .aspectRatio(9.0 / 19.5, contentMode: .fit)
         .frame(maxWidth: .infinity)
@@ -4682,29 +4702,28 @@ struct IPhone14VerticalVideoFrameView: SwiftUI.View {
         .shadow(color: CSSTheme.secondary.opacity(0.24), radius: 14, x: 0, y: 7)
         .padding(.horizontal, 4)
         .task(id: videoID) {
-            if let cached = GuideImageCacheManager.shared.cachedImage(for: maxResThumbnailURL)
-                ?? GuideImageCacheManager.shared.cachedImage(for: hqThumbnailURL) {
-                self.posterImage = cached
-                return
+            for thumbURL in [oarThumbnailURL, maxResThumbnailURL, hqThumbnailURL] {
+                if let cached = GuideImageCacheManager.shared.cachedImage(for: thumbURL) {
+                    self.posterImage = cached
+                    return
+                }
+                if let loaded = await GuideImageCacheManager.shared.loadAndDecodeImage(urlString: thumbURL) {
+                    self.posterImage = loaded
+                    return
+                }
             }
-            if let loadedMax = await GuideImageCacheManager.shared.loadAndDecodeImage(urlString: maxResThumbnailURL) {
-                self.posterImage = loadedMax
-            } else if let loadedHQ = await GuideImageCacheManager.shared.loadAndDecodeImage(urlString: hqThumbnailURL) {
-                self.posterImage = loadedHQ
-            }
-        }
-        .onAppear {
-            isVisibleOnScreen = true
-        }
-        .onDisappear {
-            isVisibleOnScreen = false
         }
     }
 
     private var posterPreviewLayer: some SwiftUI.View {
         SwiftUI.Button {
-            withAnimation(.easeInOut(duration: 0.2)) {
-                isPlayerActive = true
+            // Embedded Shorts player renders black in this guest app;
+            // open YouTube (app if installed, otherwise Safari).
+            let target = videoURLString.isEmpty
+                ? "https://www.youtube.com/shorts/\(videoID)"
+                : videoURLString
+            if let url = URL(string: target) {
+                UIApplication.shared.open(url)
             }
         } label: {
             ZStack {
@@ -4761,7 +4780,7 @@ struct IPhone14VerticalVideoFrameView: SwiftUI.View {
                     HStack(spacing: 6) {
                         SwiftUI.Image(systemName: "hand.tap.fill")
                             .font(.system(size: 13, weight: .bold))
-                        SwiftUI.Text("轻点播放指南视频")
+                        SwiftUI.Text("在 YouTube 播放")
                             .font(.system(size: 13.5, weight: .bold))
                     }
                     .foregroundColor(.white)
