@@ -153,7 +153,7 @@ private enum DiagnosticNetworkProbe {
 
 private struct ServerCheckTimeoutError: LocalizedError, Sendable {
     var errorDescription: String? {
-        return "Quá thời gian phản hồi"
+        return "响应超时"
     }
 }
 
@@ -370,7 +370,7 @@ enum DiagnosticCheckState: Sendable {
 
     var messageText: String {
         switch self {
-        case .idle: return "Chưa kiểm tra"
+        case .idle: return "尚未检查"
         case .running(let m), .success(let m), .warning(let m), .failure(let m): return m
         }
     }
@@ -1056,21 +1056,21 @@ final class SystemDiagnosticEngine
         }
 
         // BƯỚC 1: KẾT NỐI LOCALDEVVPN
-        setStep(0, .running("Đang quét giao diện mạng tun/utun của LocalDevVPN..."))
+        setStep(0, .running("正在扫描 LocalDevVPN 的 tun/utun 网络接口..."))
         await Task.yield()
 
         let vpnActive = await checkLocalDevVPNActive()
         let isWifi = minimuxer.network.isWifiSatisfied
 
         if vpnActive {
-            setStep(0, .success(isWifi ? "Đã bật LocalDevVPN (Đang dùng Wi-Fi)" : "Đã bật LocalDevVPN (Đang dùng 4G)"))
+            setStep(0, .success(isWifi ? "LocalDevVPN 已开启（正在使用 Wi-Fi）" : "LocalDevVPN 已开启（正在使用 4G）"))
         } else {
-            setStep(0, .failure("Chưa bật LocalDevVPN (hoặc StosVPN)!"))
-            remediationTips.append("Chưa bật LocalDevVPN: Bạn hãy mở ứng dụng LocalDevVPN (hoặc StosVPN) lên và gạt nút Bật kết nối VPN trước khi Làm mới / Cài đặt ứng dụng nhé!")
+            setStep(0, .failure("尚未开启 LocalDevVPN（或 StosVPN）！"))
+            remediationTips.append("尚未开启 LocalDevVPN：请先打开 LocalDevVPN（或 StosVPN）应用并开启 VPN 连接，再刷新 / 安装应用！")
         }
 
         // BƯỚC 2: ĐƯỜNG TRUYỀN NGẦM & FILE PAIRING
-        setStep(1, .running("Tầng 1: Đang kiểm tra cấu trúc File Pairing..."))
+        setStep(1, .running("第 1 层：正在检查配对文件结构..."))
         await Task.yield()
 
         let hasValidPairingPlist: Bool = {
@@ -1084,35 +1084,35 @@ final class SystemDiagnosticEngine
         }()
 
         if !hasValidPairingPlist {
-            setStep(1, .failure("Thiếu File Pairing hoặc cấu trúc file bị hỏng (Cần cắm máy tính tạo lại)!"))
-            remediationTips.append("Thiếu File Pairing: Hãy cắm iPhone/iPad vào máy tính, dùng idevicepair (hoặc jitterbugpair) để tạo lại file ghép nối rồi nạp lại vào ứng dụng.")
+            setStep(1, .failure("缺少配对文件或文件结构损坏（需连接电脑重新生成）！"))
+            remediationTips.append("缺少配对文件：请将 iPhone/iPad 连接电脑，使用 idevicepair（或 jitterbugpair）重新生成配对文件，再重新导入应用。")
         } else if !vpnActive {
-            setStep(1, .warning("File Pairing hợp lệ (Chờ bật LocalDevVPN để kiểm tra đường truyền ngầm lockdownd)."))
+            setStep(1, .warning("配对文件有效（等待开启 LocalDevVPN 以检查 lockdownd 底层通道）。"))
         } else {
             if !isWifi && allowCellularShortcutToggle {
-                setStep(1, .running("Không có Wi-Fi: Đang gọi Phím tắt TẮT 4G để kiểm tra đường truyền 127.0.0.1..."))
+                setStep(1, .running("无 Wi-Fi：正在调用快捷指令关闭 4G，以检查 127.0.0.1 通道..."))
                 didToggleOffCellularInStep2 = await CellularRefreshManager.shared.turnOffDataIfNeeded()
             }
 
-            setStep(1, .running("Tầng 2: Đang ping đường truyền ngầm lockdownd (Minimuxer)..."))
+            setStep(1, .running("第 2 层：正在 ping lockdownd 底层通道（Minimuxer）..."))
             let lockdownOK = await testMinimuxerLiveLockdownConnection(allowFullReset: allowCellularShortcutToggle || isWifi)
 
             if lockdownOK {
-                setStep(1, .success("Ghép nối & Đường truyền ngầm: Hoạt động hoàn hảo!"))
+                setStep(1, .success("配对与底层通道：运行完美！"))
             } else if !isWifi && !allowCellularShortcutToggle {
                 if let cachedUDID = try? await fetchUDID(forceLive: false), !cachedUDID.isEmpty {
-                    setStep(1, .success("File Pairing hợp lệ • Đang dùng 4G (Sẵn sàng tự tắt/bật 4G khi Làm mới)."))
+                    setStep(1, .success("配对文件有效 • 正在使用 4G（刷新时可自动关闭/开启 4G）。"))
                 } else {
-                    setStep(1, .warning("Đang dùng 4G: Vào Bác Sĩ Hệ Thống bấm Khám bệnh hoặc kết nối Wi-Fi để đo trực tiếp đường truyền ngầm."))
+                    setStep(1, .warning("正在使用 4G：请进入系统医生点击全面检查，或连接 Wi-Fi 直接检测底层通道。"))
                 }
             } else {
-                setStep(1, .failure("Lỗi File Pairing hoặc Thiết bị đã ghép nối trên iPhone có vấn đề hoặc Kẹt đường truyền ngầm của iOS!"))
-                remediationTips.append("Kẹt đường truyền ngầm / Lỗi ghép nối: Hãy Khởi động lại (Restart) iPhone/iPad rồi thử lại. Nếu vẫn báo lỗi này, hãy cắm máy tính để thiết lập lại Thiết bị đã ghép nối (Trust) và tạo lại Pairing File mới!")
+                setStep(1, .failure("配对文件错误、iPhone 上的已配对设备有问题，或 iOS 底层通道卡住！"))
+                remediationTips.append("底层通道卡住 / 配对错误：请重启 iPhone/iPad 后重试。若仍报错，请连接电脑重新设置已配对设备（信任）并重新生成配对文件！")
             }
         }
 
         if didToggleOffCellularInStep2 {
-            setStep(2, .running("Đang gọi Phím tắt BẬT LẠI 4G để kiểm tra Máy chủ Anisette..."))
+            setStep(2, .running("正在调用快捷指令重新开启 4G，以检查 Anisette 服务器..."))
             _ = await CellularRefreshManager.shared.turnOnDataIfNeeded(addOnDelay: 1.2)
             didToggleOffCellularInStep2 = false
             try? await Task.sleep(nanoseconds: 500_000_000)
@@ -1133,7 +1133,7 @@ final class SystemDiagnosticEngine
         }
 
         // BƯỚC 4 & 5: CHỨNG CHỈ GỐC & ĐỒNG BỘ CHỨNG CHỈ APP ĐANG CÀI
-        setStep(3, .running("Đang kiểm tra Chứng chỉ phát triển và Tài khoản Apple ID..."))
+        setStep(3, .running("正在检查开发证书和 Apple ID 账户..."))
         await Task.yield()
 
         let certCheck = checkActiveRootCertificate()
@@ -1141,7 +1141,7 @@ final class SystemDiagnosticEngine
         {
             setStep(3, .success(certCheck.message))
 
-            setStep(4, .running("Đang quét và đối chiếu chứng chỉ của toàn bộ ứng dụng đã cài..."))
+            setStep(4, .running("正在扫描并核对所有已安装应用的证书..."))
             let appSync = await Task.detached(priority: .userInitiated) {
                 await Self.checkInstalledAppsCertificateSyncOffMain(activeRootSerial: rootSerial)
             }.value
@@ -1150,36 +1150,36 @@ final class SystemDiagnosticEngine
             onStep5CountUpdate?(appSync.totalCount)
 
             if appSync.mismatchedAppNames.isEmpty {
-                setStep(4, .success("Đồng bộ ứng dụng: Tất cả \(appSync.totalCount) app đều dùng đúng chứng chỉ hiện tại."))
+                setStep(4, .success("应用同步：全部 \(appSync.totalCount) 个应用均使用当前证书。"))
             } else {
                 let listText = appSync.mismatchedAppNames.joined(separator: ", ")
-                setStep(4, .warning("Phát hiện lệch chứng chỉ ở ứng dụng: [\(listText)]"))
-                remediationTips.append("Ứng dụng [\(listText)] đang dùng chứng chỉ cũ (khác với chứng chỉ gốc hiện tại): Bạn hãy vào tab Ứng dụng, nhấn giữ lâu vào ứng dụng [\(listText)] và chọn Ký lại / Làm mới để nạp lại chứng chỉ mới nhé!")
+                setStep(4, .warning("发现应用证书不一致：[\(listText)]"))
+                remediationTips.append("应用 [\(listText)] 正在使用旧证书（与当前根证书不同）：请进入应用标签页，长按应用 [\(listText)] 并选择重新签名 / 刷新，以重新载入新证书！")
             }
         }
         else
         {
             setStep(3, .failure(certCheck.message))
-            remediationTips.append("Lỗi Chứng chỉ gốc: Chưa có chứng chỉ hợp lệ hoặc bạn chưa đăng nhập Apple ID. Hãy vào tab Cài đặt -> Tài khoản để đăng nhập lại và làm mới ứng dụng.")
-            setStep(4, .warning("Không thể đối chiếu do chưa có Chứng chỉ gốc ở Bước 4."))
+            remediationTips.append("根证书错误：尚无有效证书或尚未登录 Apple ID。请进入设置标签页 -> 账户重新登录并刷新应用。")
+            setStep(4, .warning("因第 4 步尚无根证书，无法核对。"))
         }
 
         // BƯỚC 6: CHUẨN GỘP ID MỞ RỘNG (APP EXTENSIONS)
-        setStep(5, .running("Đang kiểm tra cấu trúc ID và Phần mở rộng (App Extensions) của các ứng dụng..."))
+        setStep(5, .running("正在检查应用的 ID 结构和应用扩展..."))
         let idProfileCheck = await Task.detached(priority: .userInitiated) {
             await Self.checkInstalledAppsMainProfileStandardOffMain()
         }.value
 
         if idProfileCheck.legacyMultiIDAppNames.isEmpty {
             if idProfileCheck.checkedCount == 0 {
-                setStep(5, .success("Hệ thống đang dùng chuẩn gộp 1 ID chính mới nhất (Tối ưu làm mới & Tiết kiệm App ID)."))
+                setStep(5, .success("系统正在使用最新合并 1 个主 ID 标准（优化刷新并节省 App ID）。"))
             } else {
-                setStep(5, .success("Chuẩn ID mới: Tất cả ứng dụng đều dùng 1 ID chính duy nhất (Giữ mở rộng ăn theo, làm mới siêu ổn định)."))
+                setStep(5, .success("新 ID 标准：所有应用均只使用 1 个主 ID（保留扩展跟随，刷新超稳定）。"))
             }
         } else {
             let legacyListText = idProfileCheck.legacyMultiIDAppNames.joined(separator: ", ")
-            setStep(5, .warning("Phát hiện ứng dụng cài theo cấu trúc tách nhiều ID cũ: [\(legacyListText)]"))
-            remediationTips.append("Chuẩn hóa cấu trúc ID cho ứng dụng [\(legacyListText)]: Các ứng dụng này có chứa phần mở rộng nhưng được cài từ bản cũ (đăng ký tách nhiều ID riêng), dễ gây lỗi hoặc kẹt hạn mức 10 ID khi Làm mới. Bạn hãy vào tab Ứng dụng, nhấn giữ vào [\(legacyListText)] và chọn Ký lại (hoặc cài đè file .ipa) để chuyển sang chuẩn 1 ID chính mới nhất mà không mất dữ liệu nhé!")
+            setStep(5, .warning("发现按旧多 ID 分离结构安装的应用：[\(legacyListText)]"))
+            remediationTips.append("规范应用 [\(legacyListText)] 的 ID 结构：这些应用包含扩展，但由旧版本安装（分别注册多个 ID），刷新时容易报错或卡住 10 个 ID 限额。请进入应用标签页，长按 [\(legacyListText)] 并选择重新签名（或覆盖安装 .ipa 文件），即可在不丢失数据的情况下切换到最新 1 个主 ID 标准！")
         }
 
         return FullSystemDiagnosticReport(
@@ -1428,7 +1428,7 @@ final class SystemDiagnosticEngine
         let nsErr = error as NSError
         let desc = nsErr.localizedDescription.trimmingCharacters(in: .whitespacesAndNewlines)
         if desc.isEmpty {
-            return "Mã lỗi \(nsErr.code)"
+            return "错误码 \(nsErr.code)"
         }
         return desc.count > 105 ? "\(desc.prefix(105))..." : desc
     }
@@ -1503,10 +1503,10 @@ final class SystemDiagnosticEngine
     ) async -> SingleServerCheckOutcome
     {
         guard !Task.isCancelled else {
-            return .deadServer(detail: "Đã dừng kiểm tra")
+            return .deadServer(detail: "已停止检查")
         }
         guard let fetcher = activeAnisetteFetcher, let auth = activeScanAuthContext else {
-            return .deadServer(detail: "Thiếu cấu hình đăng nhập Apple ID")
+            return .deadServer(detail: "缺少 Apple ID 登录配置")
         }
 
         let overallStart = Date()
@@ -1520,9 +1520,9 @@ final class SystemDiagnosticEngine
                 }
             }
         } catch is CancellationError {
-            return .deadServer(detail: "Đã dừng kiểm tra")
+            return .deadServer(detail: "已停止检查")
         } catch {
-            return .deadServer(detail: "Không cấp được mã bảo mật (\(Self.conciseErrorText(error)))")
+            return .deadServer(detail: "无法获取安全码（\(Self.conciseErrorText(error)))")
         }
 
         let anisetteFetchMs = max(1, Int(Date().timeIntervalSince(fetchStart) * 1000))
@@ -1534,7 +1534,7 @@ final class SystemDiagnosticEngine
         }()
 
         guard !Task.isCancelled else {
-            return .deadServer(detail: "Đã dừng kiểm tra")
+            return .deadServer(detail: "已停止检查")
         }
 
         let testSession = ALTAppleAPISession(
@@ -1557,9 +1557,9 @@ final class SystemDiagnosticEngine
             let totalMs = max(pingMs, verifyElapsedMs)
             return .healthy(pingMs: pingMs, totalMs: totalMs, testedAppName: matchedDisplayName)
         } catch is CancellationError {
-            return .deadServer(detail: "Đã dừng kiểm tra")
+            return .deadServer(detail: "已停止检查")
         } catch is ServerCheckTimeoutError {
-            return .fakeOrRejectedServer(pingMs: pingMs, detail: "Quá thời gian xác thực với Apple")
+            return .fakeOrRejectedServer(pingMs: pingMs, detail: "与 Apple 验证超时")
         } catch {
             let errDetail = Self.conciseErrorText(error)
             if Self.isAppleAccountSpecificError(error) {
@@ -1579,7 +1579,7 @@ final class SystemDiagnosticEngine
             return (
                 .idle,
                 nil,
-                .allServersFailed(failedServerLabel: "Đã hủy", totalScannedCount: 0, lastErrorDetail: "Đã dừng kiểm tra")
+                .allServersFailed(failedServerLabel: "已取消", totalScannedCount: 0, lastErrorDetail: "已停止检查")
             )
         }
 
@@ -1587,7 +1587,7 @@ final class SystemDiagnosticEngine
         let hasInternet = await DiagnosticNetworkProbe.hasActiveInternetConnection()
         guard hasInternet else {
             return (
-                .warning("Thiết bị đang Mất mạng hoặc ở Chế độ máy bay — Bỏ qua kiểm tra máy chủ Anisette."),
+                .warning("设备无网络或处于飞行模式 — 跳过 Anisette 服务器检查。"),
                 nil,
                 .skippedNoNetwork
             )
@@ -1609,8 +1609,8 @@ final class SystemDiagnosticEngine
         // Nếu chưa đăng nhập Apple ID -> Dừng kiểm tra ngay lập tức
         guard let appleAuthContext = await loadPreparedAppleAuthContext(xcodeVersion: xcodeVersion) else {
             return (
-                .warning("Chưa đăng nhập Apple ID — Tạm dừng kiểm tra máy chủ Anisette để đảm bảo độ chính xác."),
-                "Chưa đăng nhập Apple ID: Hãy đăng nhập tài khoản Apple ID trong tab Cài đặt -> Tài khoản trước khi kiểm tra máy chủ Anisette.",
+                .warning("尚未登录 Apple ID — 暂停 Anisette 服务器检查以确保准确性。"),
+                "尚未登录 Apple ID：请先在设置标签页 -> 账户中登录 Apple ID，再检查 Anisette 服务器。",
                 .skippedNotSignedIn
             )
         }
@@ -1648,7 +1648,7 @@ final class SystemDiagnosticEngine
             return (
                 .idle,
                 nil,
-                .allServersFailed(failedServerLabel: "Đã hủy", totalScannedCount: 0, lastErrorDetail: "Đã dừng kiểm tra")
+                .allServersFailed(failedServerLabel: "已取消", totalScannedCount: 0, lastErrorDetail: "已停止检查")
             )
         }
 
@@ -1660,7 +1660,7 @@ final class SystemDiagnosticEngine
         if let current = resolveCurrentAnisetteServer(cachedItems: initialServerItems) {
             let hostLabel = "\(current.name) (\(current.url.host ?? current.url.absoluteString))"
             currentTestedURLString = current.url.absoluteString
-            onProgress("Đang kiểm tra tốc độ cao máy chủ [\(current.name)]...")
+            onProgress("正在高速检查服务器 [\(current.name)]...")
 
             let outcome = await evaluateReachableRemoteServer(
                 url: current.url,
@@ -1673,14 +1673,14 @@ final class SystemDiagnosticEngine
                 return (
                     .idle,
                     nil,
-                    .allServersFailed(failedServerLabel: current.name, totalScannedCount: 0, lastErrorDetail: "Đã dừng kiểm tra")
+                    .allServersFailed(failedServerLabel: current.name, totalScannedCount: 0, lastErrorDetail: "已停止检查")
                 )
             }
 
             // Nếu mất mạng đột ngột ngay trong lúc thử -> Bỏ qua không báo lỗi ảo
             if !(await DiagnosticNetworkProbe.hasActiveInternetConnection()) {
                 return (
-                    .warning("Thiết bị vừa mất kết nối mạng — Dừng kiểm tra máy chủ Anisette."),
+                    .warning("设备刚断开网络连接 — 停止 Anisette 服务器检查。"),
                     nil,
                     .skippedNoNetwork
                 )
@@ -1689,7 +1689,7 @@ final class SystemDiagnosticEngine
             switch outcome {
             case .healthy(let pingMs, let totalMs, let appName):
                 return (
-                    .success("Máy chủ TỐT [\(current.name)]: Sống khỏe (\(pingMs)ms) & Đã xin thử thành công ID '\(appName)' từ Apple (Tổng \(totalMs)ms)."),
+                    .success("优质服务器 [\(current.name)]：运行正常（\(pingMs)ms），且已成功向 Apple 试申请 ID '\(appName)'（总计 \(totalMs)ms）。"),
                     nil,
                     .currentServerHealthy(serverLabel: hostLabel, pingMs: pingMs, totalMs: totalMs)
                 )
@@ -1698,30 +1698,30 @@ final class SystemDiagnosticEngine
                 let accountSummary = AnisetteScanSummary.appleAccountIssue(serverLabel: current.name, errorDetail: detail)
                 onLiveSummaryUpdate?(accountSummary)
                 return (
-                    .failure("Máy chủ [\(current.name)] vẫn sống, nhưng Tài khoản Apple ID báo lỗi: \(detail)"),
-                    "Lỗi Phiên đăng nhập / Hạn mức Apple ID: Máy chủ Anisette vẫn hoạt động bình thường nhưng Apple từ chối tài khoản (\(detail)). Hãy vào Cài đặt -> Tài khoản đăng nhập lại Apple ID nhé!",
+                    .failure("服务器 [\(current.name)] 仍可用，但 Apple ID 账户报错：\(detail)"),
+                    "登录会话 / Apple ID 限额错误：Anisette 服务器运行正常，但 Apple 拒绝了该账户（\(detail)）。请进入设置 -> 账户重新登录 Apple ID！",
                     accountSummary
                 )
 
             case .deadServer(let detail):
                 currentFailedLabel = current.name
-                currentFailedReason = "Máy chủ chết — \(detail)"
+                currentFailedReason = "服务器已失效 — \(detail)"
 
             case .fakeOrRejectedServer(_, let detail):
                 currentFailedLabel = current.name
-                currentFailedReason = "Máy chủ xạo / Apple từ chối cấp ID — \(detail)"
+                currentFailedReason = "服务器无效 / Apple 拒绝发放 ID — \(detail)"
             }
         } else {
-            currentFailedLabel = "Chưa cấu hình"
-            currentFailedReason = "Địa chỉ máy chủ Anisette trống hoặc không hợp lệ"
+            currentFailedLabel = "尚未配置"
+            currentFailedReason = "Anisette 服务器地址为空或无效"
         }
 
         let shortFailedName = DiagnosticSerialHelper.conciseServerName(currentFailedLabel)
 
         guard scanAlternativesIfCurrentFails else {
             return (
-                .failure("Máy chủ hiện tại [\(shortFailedName)] bị lỗi."),
-                "Máy chủ Anisette [\(shortFailedName)] bị lỗi: Vui lòng vào Cài đặt -> Máy chủ Anisette đổi sang máy chủ khác.",
+                .failure("当前服务器 [\(shortFailedName)] 出错。"),
+                "Anisette 服务器 [\(shortFailedName)] 出错：请进入设置 -> Anisette 服务器切换到其他服务器。",
                 .allServersFailed(failedServerLabel: shortFailedName, totalScannedCount: 1, lastErrorDetail: currentFailedReason)
             )
         }
@@ -1730,7 +1730,7 @@ final class SystemDiagnosticEngine
             return (
                 .idle,
                 nil,
-                .allServersFailed(failedServerLabel: shortFailedName, totalScannedCount: 0, lastErrorDetail: "Đã dừng kiểm tra")
+                .allServersFailed(failedServerLabel: shortFailedName, totalScannedCount: 0, lastErrorDetail: "已停止检查")
             )
         }
 
@@ -1739,14 +1739,14 @@ final class SystemDiagnosticEngine
             .scanningAlternativesLive(
                 failedServerLabel: shortFailedName,
                 failedReason: currentFailedReason,
-                progressText: "Đang chuẩn bị dò máy chủ dự phòng...",
+                progressText: "正在准备探测备用服务器...",
                 foundHealthyServers: [],
                 completedCount: 0,
                 totalOtherCount: max(0, initialServerItems.filter { !$0.isHidden && $0.address != currentTestedURLString }.count)
             )
         )
 
-        onProgress("Máy chủ [\(shortFailedName)] bị lỗi! Đang dò song song các máy chủ Anisette khác...")
+        onProgress("服务器 [\(shortFailedName)] 出错！正在并行探测其他 Anisette 服务器...")
 
         var allServerItems = initialServerItems
         if allServerItems.count <= 1 {
@@ -1777,14 +1777,14 @@ final class SystemDiagnosticEngine
             )
             onLiveSummaryUpdate?(finalFail)
             return (
-                .failure("Máy chủ hiện tại [\(shortFailedName)] bị lỗi và không có máy chủ dự phòng nào khác trong danh sách!"),
-                "Tất cả máy chủ Anisette đều không khả dụng: Hãy kiểm tra kết nối mạng Wi-Fi/4G hoặc vào Cài đặt -> Máy chủ Anisette nạp lại danh sách máy chủ mới.",
+                .failure("当前服务器 [\(shortFailedName)] 出错，且列表中没有其他备用服务器！"),
+                "所有 Anisette 服务器均不可用：请检查 Wi-Fi/4G 网络连接，或进入设置 -> Anisette 服务器重新载入服务器列表。",
                 finalFail
             )
         }
 
         let totalOtherCount = candidateItems.count
-        let initialScanMsg = "Đang dò máy chủ (0/\(totalOtherCount))..."
+        let initialScanMsg = "正在探测服务器 (0/\(totalOtherCount))..."
         onProgress(initialScanMsg)
         onLiveSummaryUpdate?(
             .scanningAlternativesLive(
@@ -1805,25 +1805,25 @@ final class SystemDiagnosticEngine
             for item in candidateItems {
                 group.addTask { [weak self] in
                     if Task.isCancelled {
-                        return (item, .deadServer(detail: "Đã dừng kiểm tra"))
+                        return (item, .deadServer(detail: "已停止检查"))
                     }
                     guard let url = URL(string: item.address.trimmingCharacters(in: .whitespacesAndNewlines)) else {
-                        return (item, .deadServer(detail: "URL không hợp lệ"))
+                        return (item, .deadServer(detail: "URL 无效"))
                     }
 
                     let probeStart = Date()
                     switch await Self.probeAnisetteServerReachable(url: url, timeout: 2.0) {
                     case .failure(let err):
-                        return (item, .deadServer(detail: "Không phản hồi (\(Self.conciseErrorText(err)))"))
+                        return (item, .deadServer(detail: "无响应（\(Self.conciseErrorText(err)))"))
                     case .success(let code) where (502...599).contains(code):
-                        return (item, .deadServer(detail: "Sập cổng máy chủ (HTTP \(code))"))
+                        return (item, .deadServer(detail: "服务器端口故障（HTTP \(code)）"))
                     case .success:
                         break
                     }
 
                     let probeMs = max(1, Int(Date().timeIntervalSince(probeStart) * 1000))
                     guard !Task.isCancelled, let self else {
-                        return (item, .deadServer(detail: "Đã dừng kiểm tra"))
+                        return (item, .deadServer(detail: "已停止检查"))
                     }
 
                     let outcome = await self.evaluateReachableRemoteServer(
@@ -1845,7 +1845,7 @@ final class SystemDiagnosticEngine
 
                 completedCount += 1
                 let shortItemName = DiagnosticSerialHelper.conciseServerName(item.name)
-                let liveStepText = "Đang dò máy chủ (\(completedCount)/\(totalOtherCount)): \(shortItemName)..."
+                let liveStepText = "正在探测服务器 (\(completedCount)/\(totalOtherCount))：\(shortItemName)..."
                 onProgress(liveStepText)
 
                 switch outcome {
@@ -1892,7 +1892,7 @@ final class SystemDiagnosticEngine
             return (
                 .idle,
                 nil,
-                .allServersFailed(failedServerLabel: shortFailedName, totalScannedCount: 0, lastErrorDetail: "Đã dừng kiểm tra")
+                .allServersFailed(failedServerLabel: shortFailedName, totalScannedCount: 0, lastErrorDetail: "已停止检查")
             )
         }
 
@@ -1900,8 +1900,8 @@ final class SystemDiagnosticEngine
             let accSummary = AnisetteScanSummary.appleAccountIssue(serverLabel: accountIssue.serverName, errorDetail: accountIssue.detail)
             onLiveSummaryUpdate?(accSummary)
             return (
-                .failure("Máy chủ [\(accountIssue.serverName)] sống nhưng Tài khoản Apple ID gặp lỗi: \(accountIssue.detail)"),
-                "Tài khoản Apple ID cần đăng nhập lại: Vui lòng vào Cài đặt -> Tài khoản đăng nhập lại Apple ID (\(accountIssue.detail)).",
+                .failure("服务器 [\(accountIssue.serverName)] 可用，但 Apple ID 账户出错：\(accountIssue.detail)"),
+                "Apple ID 账户需重新登录：请进入设置 -> 账户重新登录 Apple ID（\(accountIssue.detail)）。",
                 accSummary
             )
         }
@@ -1922,8 +1922,8 @@ final class SystemDiagnosticEngine
             )
             onLiveSummaryUpdate?(foundSummary)
             return (
-                .failure("Máy chủ hiện tại [\(shortFailedName)] bị lỗi. Đã quét \(totalOtherCount) máy chủ khác - Có \(verifiedHealthyServers.count) máy chủ tốt: [\(namesList)]."),
-                "Đổi Máy chủ Anisette: Máy chủ hiện tại [\(shortFailedName)] bị lỗi. Đã quét \(totalOtherCount) máy chủ khác và tìm thấy \(verifiedHealthyServers.count) máy chủ tốt: [\(namesList)].",
+                .failure("当前服务器 [\(shortFailedName)] 出错。已扫描 \(totalOtherCount) 台其他服务器 - 有 \(verifiedHealthyServers.count) 台优质服务器：[\(namesList)]。"),
+                "更换 Anisette 服务器：当前服务器 [\(shortFailedName)] 出错。已扫描 \(totalOtherCount) 台其他服务器，并找到 \(verifiedHealthyServers.count) 台优质服务器：[\(namesList)]。",
                 foundSummary
             )
         } else {
@@ -1935,8 +1935,8 @@ final class SystemDiagnosticEngine
             )
             onLiveSummaryUpdate?(allFailSummary)
             return (
-                .failure("Cả \(totalScannedAll) máy chủ Anisette đều đang lỗi! Không có máy chủ nào xin được ID từ Apple."),
-                "Tất cả \(totalScannedAll) máy chủ Anisette hiện tại đều không hoạt động (\(lastAltErrorDetail)): Bạn hãy kiểm tra lại kết nối mạng Internet hoặc thử lại sau ít phút!",
+                .failure("全部 \(totalScannedAll) 台 Anisette 服务器均出错！没有服务器能从 Apple 申请到 ID。"),
+                "当前全部 \(totalScannedAll) 台 Anisette 服务器均无法运行（\(lastAltErrorDetail)）：请检查互联网连接，或几分钟后重试！",
                 allFailSummary
             )
         }
@@ -1958,12 +1958,12 @@ final class SystemDiagnosticEngine
 
         guard let serial = activeCertSerial?.trimmingCharacters(in: .whitespacesAndNewlines),
               !serial.isEmpty else {
-            return (nil, "Chứng chỉ lỗi hoặc chưa đăng nhập tài khoản Apple ID!")
+            return (nil, "证书错误或尚未登录 Apple ID 账户！")
         }
 
         let shortSerial = serial.count > 10 ? "\(serial.prefix(10))..." : serial
-        let accountNote = hasActiveAccount ? "Đã đăng nhập Apple ID" : "Chứng chỉ lưu sẵn"
-        return (serial, "Hợp lệ (\(accountNote) • Serial: \(shortSerial))")
+        let accountNote = hasActiveAccount ? "已登录 Apple ID" : "预存证书"
+        return (serial, "有效（\(accountNote) • 序列号：\(shortSerial)）")
     }
 
     private nonisolated static func checkInstalledAppsCertificateSyncOffMain(activeRootSerial: String) async -> (totalCount: Int, mismatchedAppNames: [String])
@@ -2250,7 +2250,7 @@ private final class SystemDiagnosticStartupPopupViewController: UIViewController
 
         let headerTitle = UILabel()
         headerTitle.translatesAutoresizingMaskIntoConstraints = false
-        headerTitle.text = "Kiểm Tra Máy Chủ Anisette"
+        headerTitle.text = "检查 Anisette 服务器"
         headerTitle.font = UIFont.systemFont(ofSize: 17.5, weight: .heavy)
         headerTitle.textColor = .white
         headerTitle.textAlignment = .left
@@ -2296,7 +2296,7 @@ private final class SystemDiagnosticStartupPopupViewController: UIViewController
         footerStack.spacing = 10
         footerStack.distribution = .fillEqually
 
-        closeBtn.setTitle("Để sau", for: .normal)
+        closeBtn.setTitle("稍后", for: .normal)
         closeBtn.titleLabel?.font = UIFont.systemFont(ofSize: 14.5, weight: .bold)
         closeBtn.setTitleColor(DiagnosticCSSTheme.pureBlack, for: .normal)
         closeBtn.backgroundColor = DiagnosticCSSTheme.light
@@ -2501,11 +2501,11 @@ private final class SystemDiagnosticStartupPopupViewController: UIViewController
         }
 
         for (idx, srv) in sortedHealthy.enumerated() {
-            let fastTag = (idx == 0) ? " • Ping thấp nhất" : ""
+            let fastTag = (idx == 0) ? " • 延迟最低" : ""
             let btn = makeHealthyServerActionButton(
                 index: idx,
                 server: srv,
-                prefixTitle: "⚡ Chọn",
+                prefixTitle: "⚡ 选择",
                 badgeSuffix: fastTag,
                 cornerRadius: 12
             )
@@ -2529,14 +2529,14 @@ private final class SystemDiagnosticStartupPopupViewController: UIViewController
             structuralChanged = setView(specialMessageBox, hidden: true) || structuralChanged
             _ = syncHealthyServerButtonsIfNeeded([])
 
-            primaryActionBtn.setTitle("Khám Toàn Diện", for: .normal)
+            primaryActionBtn.setTitle("全面检查", for: .normal)
             primaryActionBtn.isEnabled = true
             primaryActionBtn.alpha = 1.0
             primaryActionBtn.backgroundColor = DiagnosticCSSTheme.blue
 
         case .scanningAlternativesLive(let failedName, _, let progressText, let foundHealthy, _, _):
             let shortName = DiagnosticSerialHelper.conciseServerName(failedName)
-            failedBannerLabel.text = "⚠️ Máy chủ hiện tại [\(shortName)] bị lỗi."
+            failedBannerLabel.text = "⚠️ 当前服务器 [\(shortName)] 出错。"
 
             structuralChanged = setView(failedBannerBox, hidden: false) || structuralChanged
             structuralChanged = setView(scanContainerBox, hidden: false) || structuralChanged
@@ -2561,20 +2561,20 @@ private final class SystemDiagnosticStartupPopupViewController: UIViewController
                 structuralChanged = setView(serverButtonsStack, hidden: true) || structuralChanged
                 _ = syncHealthyServerButtonsIfNeeded([])
 
-                primaryActionBtn.setTitle("Đang dò máy chủ...", for: .normal)
+                primaryActionBtn.setTitle("正在探测服务器...", for: .normal)
                 primaryActionBtn.isEnabled = false
                 primaryActionBtn.alpha = 0.65
                 primaryActionBtn.backgroundColor = DiagnosticCSSTheme.blue
             } else {
                 foundHeaderLabel.textColor = DiagnosticCSSTheme.green
-                foundHeaderLabel.text = "✅ Đã tìm thấy \(sortedHealthy.count) máy chủ tốt (có thể bấm chọn ngay):"
+                foundHeaderLabel.text = "✅ 已找到 \(sortedHealthy.count) 台优质服务器（可立即点选）："
                 structuralChanged = setView(foundHeaderLabel, hidden: false) || structuralChanged
                 structuralChanged = setView(serverButtonsStack, hidden: false) || structuralChanged
                 if syncHealthyServerButtonsIfNeeded(sortedHealthy) {
                     structuralChanged = true
                 }
 
-                primaryActionBtn.setTitle("Đổi Máy Chủ", for: .normal)
+                primaryActionBtn.setTitle("更换服务器", for: .normal)
                 primaryActionBtn.isEnabled = true
                 primaryActionBtn.alpha = 1.0
                 primaryActionBtn.backgroundColor = DiagnosticCSSTheme.blue
@@ -2582,7 +2582,7 @@ private final class SystemDiagnosticStartupPopupViewController: UIViewController
 
         case .currentFailedFoundAlternatives(let failedName, _, let healthyList, let scannedCount):
             let shortName = DiagnosticSerialHelper.conciseServerName(failedName)
-            failedBannerLabel.text = "⚠️ Máy chủ hiện tại [\(shortName)] bị lỗi."
+            failedBannerLabel.text = "⚠️ 当前服务器 [\(shortName)] 出错。"
 
             structuralChanged = setView(failedBannerBox, hidden: false) || structuralChanged
             structuralChanged = setView(scanContainerBox, hidden: false) || structuralChanged
@@ -2599,21 +2599,21 @@ private final class SystemDiagnosticStartupPopupViewController: UIViewController
             }
 
             foundHeaderLabel.textColor = DiagnosticCSSTheme.pureBlack
-            foundHeaderLabel.text = "✅ Đã dò xong \(scannedCount) máy chủ khác — Có \(sortedHealthy.count) máy chủ tốt:"
+            foundHeaderLabel.text = "✅ 已探测完 \(scannedCount) 台其他服务器 — 有 \(sortedHealthy.count) 台优质服务器："
             structuralChanged = setView(foundHeaderLabel, hidden: false) || structuralChanged
             structuralChanged = setView(serverButtonsStack, hidden: sortedHealthy.isEmpty) || structuralChanged
             if syncHealthyServerButtonsIfNeeded(sortedHealthy) {
                 structuralChanged = true
             }
 
-            primaryActionBtn.setTitle(!sortedHealthy.isEmpty ? "Đổi Máy Chủ" : "Khám Toàn Diện", for: .normal)
+            primaryActionBtn.setTitle(!sortedHealthy.isEmpty ? "更换服务器" : "全面检查", for: .normal)
             primaryActionBtn.isEnabled = true
             primaryActionBtn.alpha = 1.0
             primaryActionBtn.backgroundColor = DiagnosticCSSTheme.blue
 
         case .allServersFailed(let failedName, let totalCount, _):
             let shortName = DiagnosticSerialHelper.conciseServerName(failedName)
-            failedBannerLabel.text = "⚠️ Máy chủ hiện tại [\(shortName)] bị lỗi."
+            failedBannerLabel.text = "⚠️ 当前服务器 [\(shortName)] 出错。"
 
             liveSpinner.stopAnimating()
             _ = syncHealthyServerButtonsIfNeeded([])
@@ -2621,13 +2621,13 @@ private final class SystemDiagnosticStartupPopupViewController: UIViewController
             specialMessageBox.backgroundColor = DiagnosticCSSTheme.red.withAlphaComponent(0.10)
             specialMessageBox.layer.borderColor = DiagnosticCSSTheme.red.withAlphaComponent(0.38).resolvedColor(with: traitCollection).cgColor
             specialMessageLabel.textColor = DiagnosticCSSTheme.red
-            specialMessageLabel.text = "Đã quét toàn bộ \(totalCount) máy chủ nhưng hiện chưa có máy chủ nào phản hồi tốt."
+            specialMessageLabel.text = "已扫描全部 \(totalCount) 台服务器，但目前没有服务器响应正常。"
 
             structuralChanged = setView(failedBannerBox, hidden: false) || structuralChanged
             structuralChanged = setView(scanContainerBox, hidden: true) || structuralChanged
             structuralChanged = setView(specialMessageBox, hidden: false) || structuralChanged
 
-            primaryActionBtn.setTitle("Khám Toàn Diện", for: .normal)
+            primaryActionBtn.setTitle("全面检查", for: .normal)
             primaryActionBtn.isEnabled = true
             primaryActionBtn.alpha = 1.0
             primaryActionBtn.backgroundColor = DiagnosticCSSTheme.blue
@@ -2640,13 +2640,13 @@ private final class SystemDiagnosticStartupPopupViewController: UIViewController
             specialMessageBox.backgroundColor = DiagnosticCSSTheme.orange.withAlphaComponent(0.12)
             specialMessageBox.layer.borderColor = DiagnosticCSSTheme.orange.withAlphaComponent(0.40).resolvedColor(with: traitCollection).cgColor
             specialMessageLabel.textColor = DiagnosticCSSTheme.pureBlack
-            specialMessageLabel.text = "🔑 Máy chủ [\(shortName)] vẫn sống, nhưng Tài khoản Apple ID cần đăng nhập lại: \(detail)"
+            specialMessageLabel.text = "🔑 服务器 [\(shortName)] 仍可用，但 Apple ID 账户需重新登录：\(detail)"
 
             structuralChanged = setView(failedBannerBox, hidden: true) || structuralChanged
             structuralChanged = setView(scanContainerBox, hidden: true) || structuralChanged
             structuralChanged = setView(specialMessageBox, hidden: false) || structuralChanged
 
-            primaryActionBtn.setTitle("Khám Toàn Diện", for: .normal)
+            primaryActionBtn.setTitle("全面检查", for: .normal)
             primaryActionBtn.isEnabled = true
             primaryActionBtn.alpha = 1.0
             primaryActionBtn.backgroundColor = DiagnosticCSSTheme.blue
@@ -2666,23 +2666,23 @@ private final class SystemDiagnosticStartupPopupViewController: UIViewController
         case .scanningAlternativesLive(let failedLabel, _, _, let foundHealthy, let completed, let total):
             let shortFailed = DiagnosticSerialHelper.conciseServerName(failedLabel)
             if let best = foundHealthy.min(by: { $0.pingMs < $1.pingMs }) {
-                return "Đang dò (\(completed)/\(total)) • Đã thấy: \(best.name) (\(best.pingMs)ms)"
+                return "正在探测 (\(completed)/\(total)) • 已发现：\(best.name) (\(best.pingMs)ms)"
             }
             if total > 0 {
-                return "Máy chủ \(shortFailed) lỗi • Đang tự động dò (\(completed)/\(total))..."
+                return "服务器 \(shortFailed) 出错 • 正在自动探测 (\(completed)/\(total))..."
             }
-            return "Máy chủ \(shortFailed) lỗi • Đang dò máy chủ tốt..."
+            return "服务器 \(shortFailed) 出错 • 正在探测优质服务器..."
         case .currentFailedFoundAlternatives(_, _, let healthy, _):
             if let best = healthy.min(by: { $0.pingMs < $1.pingMs }) {
-                return "Gợi ý tốt nhất: \(best.name) (\(best.pingMs)ms)"
+                return "最佳推荐：\(best.name) (\(best.pingMs)ms)"
             }
-            return "Tìm thấy \(healthy.count) máy chủ hoạt động ổn định"
+            return "找到 \(healthy.count) 台运行稳定的服务器"
         case .allServersFailed(_, let total, _):
-            return "Cả \(total) máy chủ Anisette đều đang gián đoạn"
+            return "全部 \(total) 台 Anisette 服务器均中断"
         case .appleAccountIssue:
-            return "Máy chủ vẫn hoạt động • Cần kiểm tra Apple ID"
+            return "服务器仍在运行 • 需检查 Apple ID"
         case .currentServerHealthy, .skippedNotSignedIn, .skippedNoNetwork:
-            return "Máy chủ Anisette đang hoạt động ổn định"
+            return "Anisette 服务器运行稳定"
         }
     }
 
@@ -2699,7 +2699,7 @@ private final class SystemDiagnosticStartupPopupViewController: UIViewController
         onSelectServer(chosen)
 
         if let sender = tappedButton {
-            let selectedText = "✅ Đã đổi sang: \(chosen.name) (\(chosen.pingMs)ms)"
+            let selectedText = "✅ 已切换到：\(chosen.name) (\(chosen.pingMs)ms)"
             if #available(iOS 15.0, *), var cfg = sender.configuration {
                 var attr = AttributedString(selectedText)
                 attr.font = UIFont.systemFont(ofSize: 13.5, weight: .heavy)
@@ -2741,7 +2741,7 @@ private final class SystemDiagnosticStartupPopupViewController: UIViewController
             let matchedIdx = healthyServersList.firstIndex(of: lowestPingServer) ?? 0
             let targetBtn = (matchedIdx < serverButtons.count) ? serverButtons[matchedIdx] : nil
 
-            sender.setTitle("✓ Đã Đổi", for: .normal)
+            sender.setTitle("✓ 已更换", for: .normal)
             sender.backgroundColor = DiagnosticCSSTheme.green
             sender.isEnabled = false
 
@@ -2810,12 +2810,12 @@ final class SystemDiagnosticViewController: UIViewController
     private var wasNavigationBarHiddenOnEnter: Bool?
 
     private let stepSpecs: [StepSpec] = [
-        StepSpec(title: "1. Kết nối LocalDevVPN", symbol: "network.badge.shield.half.filled", accentColor: DiagnosticCSSTheme.blue),
-        StepSpec(title: "2. Đường truyền ngầm & File Pairing", symbol: "cable.connector.horizontal", accentColor: DiagnosticCSSTheme.purple),
-        StepSpec(title: "3. Máy chủ Anisette (Tự dò & Xin thử ID)", symbol: "server.rack", accentColor: DiagnosticCSSTheme.teal),
-        StepSpec(title: "4. Chứng chỉ gốc (Certificate)", symbol: "checkmark.seal.fill", accentColor: DiagnosticCSSTheme.purple),
-        StepSpec(title: "5. Đồng bộ Chứng chỉ các App đang cài", symbol: "square.stack.3d.up.badge.a.fill", accentColor: DiagnosticCSSTheme.indigo),
-        StepSpec(title: "6. Chuẩn Gộp ID Mở rộng (Tối ưu Làm mới)", symbol: "puzzlepiece.extension.fill", accentColor: DiagnosticCSSTheme.orange)
+        StepSpec(title: "1. 连接 LocalDevVPN", symbol: "network.badge.shield.half.filled", accentColor: DiagnosticCSSTheme.blue),
+        StepSpec(title: "2. 底层通道与配对文件", symbol: "cable.connector.horizontal", accentColor: DiagnosticCSSTheme.purple),
+        StepSpec(title: "3. Anisette 服务器（自动探测与试申请 ID）", symbol: "server.rack", accentColor: DiagnosticCSSTheme.teal),
+        StepSpec(title: "4. 根证书", symbol: "checkmark.seal.fill", accentColor: DiagnosticCSSTheme.purple),
+        StepSpec(title: "5. 同步已安装应用的证书", symbol: "square.stack.3d.up.badge.a.fill", accentColor: DiagnosticCSSTheme.indigo),
+        StepSpec(title: "6. 合并扩展 ID 标准（优化刷新）", symbol: "puzzlepiece.extension.fill", accentColor: DiagnosticCSSTheme.orange)
     ]
 
     #if !os(tvOS)
@@ -2907,7 +2907,7 @@ final class SystemDiagnosticViewController: UIViewController
                 updateStep(i, state: report.stepStates[i])
             }
             if let count = report.step5InstalledAppCount {
-                stepCards[4].titleLabel.text = "5. App đang cài (\(count) ứng dụng)"
+                stepCards[4].titleLabel.text = "5. 已安装应用（\(count) 个应用）"
             }
             renderQuickServersBox(from: report.anisetteSummary)
             showRemediation(report.remediationTips)
@@ -2986,7 +2986,7 @@ final class SystemDiagnosticViewController: UIViewController
         setupStartActionCard()
 
         let checklistHeader = makeSectionHeader(
-            title: "KẾT QUẢ CHẨN ĐOÁN 6 HẠNG MỤC",
+            title: "6 项诊断结果",
             icon: "stethoscope",
             accentColor: DiagnosticCSSTheme.blue
         )
@@ -3044,7 +3044,7 @@ final class SystemDiagnosticViewController: UIViewController
 
         let titleLabel = UILabel()
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.text = "Bác Sĩ Hệ Thống"
+        titleLabel.text = "系统医生"
         titleLabel.font = UIFont.systemFont(ofSize: 22, weight: .heavy)
         titleLabel.textColor = DiagnosticCSSTheme.white
         titleLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
@@ -3067,7 +3067,7 @@ final class SystemDiagnosticViewController: UIViewController
 
         let subLabel = UILabel()
         subLabel.translatesAutoresizingMaskIntoConstraints = false
-        subLabel.text = "✨ Tự dò Máy chủ Anisette ngầm khi mở App • Kiểm tra toàn diện VPN, Pairing, Chứng chỉ & Chuẩn ID"
+        subLabel.text = "✨ 打开应用时在后台自动探测 Anisette 服务器 • 全面检查 VPN、配对、证书与 ID 标准"
         subLabel.font = UIFont.systemFont(ofSize: 12.5, weight: .semibold)
         subLabel.textColor = DiagnosticCSSTheme.white.withAlphaComponent(0.96)
         subLabel.textAlignment = .center
@@ -3141,7 +3141,7 @@ final class SystemDiagnosticViewController: UIViewController
     private func setupStartActionCard()
     {
         startButton.translatesAutoresizingMaskIntoConstraints = false
-        startButton.setTitle("🩺 NHẤP VÀO ĐÂY ĐỂ KHÁM BỆNH", for: .normal)
+        startButton.setTitle("🩺 点击此处开始检查", for: .normal)
         startButton.titleLabel?.font = UIFont.systemFont(ofSize: 15.5, weight: .heavy)
         startButton.titleLabel?.adjustsFontSizeToFitWidth = true
         startButton.titleLabel?.minimumScaleFactor = 0.82
@@ -3176,7 +3176,7 @@ final class SystemDiagnosticViewController: UIViewController
         quickServersWrapper.isHidden = true
 
         let header = makeSectionHeader(
-            title: "ĐỔI NHANH SANG MÁY CHỦ ANISETTE TỐT",
+            title: "快速切换到优质 ANISETTE 服务器",
             icon: "bolt.horizontal.circle.fill",
             accentColor: DiagnosticCSSTheme.blue
         )
@@ -3257,14 +3257,14 @@ final class SystemDiagnosticViewController: UIViewController
         displayedHealthyServers = sortedServers
 
         let shortFailed = DiagnosticSerialHelper.conciseServerName(data.failedLabel)
-        quickServersSummaryLabel.text = "Máy chủ hiện tại [\(shortFailed)] bị lỗi. Đã quét \(data.scannedCount) máy chủ khác - Có \(sortedServers.count) máy chủ tốt:"
+        quickServersSummaryLabel.text = "当前服务器 [\(shortFailed)] 出错。已扫描 \(data.scannedCount) 台其他服务器 - 有 \(sortedServers.count) 台优质服务器："
 
         for (idx, srv) in sortedServers.enumerated() {
-            let bestBadge = (idx == 0) ? " • Ping thấp nhất" : ""
+            let bestBadge = (idx == 0) ? " • 延迟最低" : ""
             let btn = makeHealthyServerActionButton(
                 index: idx,
                 server: srv,
-                prefixTitle: "⚡ Đổi sang",
+                prefixTitle: "⚡ 切换到",
                 badgeSuffix: bestBadge,
                 cornerRadius: 12
             )
@@ -3291,7 +3291,7 @@ final class SystemDiagnosticViewController: UIViewController
             pingMs: chosen.pingMs,
             totalMs: chosen.totalMs
         )
-        updateStep(2, state: .success("Đã đổi sang máy chủ TỐT [\(chosen.name)] (\(chosen.pingMs)ms • Đã xin thử thành công ID '\(chosen.testedAppName)')."))
+        updateStep(2, state: .success("已切换到优质服务器 [\(chosen.name)]（\(chosen.pingMs)ms • 已成功试申请 ID '\(chosen.testedAppName)'）。"))
         quickServersWrapper.isHidden = true
     }
 
@@ -3401,7 +3401,7 @@ final class SystemDiagnosticViewController: UIViewController
 
         let pillLabel = UILabel()
         pillLabel.translatesAutoresizingMaskIntoConstraints = false
-        pillLabel.text = "Chờ khám"
+        pillLabel.text = "等待检查"
         pillLabel.font = UIFont.systemFont(ofSize: 11, weight: .bold)
         pillLabel.textColor = DiagnosticCSSTheme.blue
         pillLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
@@ -3423,7 +3423,7 @@ final class SystemDiagnosticViewController: UIViewController
 
         let statusLabel = UILabel()
         statusLabel.translatesAutoresizingMaskIntoConstraints = false
-        statusLabel.text = "Chưa kiểm tra"
+        statusLabel.text = "尚未检查"
         statusLabel.font = UIFont.systemFont(ofSize: 13, weight: .semibold)
         statusLabel.textColor = DiagnosticCSSTheme.subText
         statusLabel.numberOfLines = 0
@@ -3498,7 +3498,7 @@ final class SystemDiagnosticViewController: UIViewController
         remediationSectionWrapper.isHidden = true
 
         let header = makeSectionHeader(
-            title: "PHÁC ĐỒ KHẮC PHỤC LỖI PHÁT HIỆN",
+            title: "发现问题的修复方案",
             icon: "cross.vial.fill",
             accentColor: DiagnosticCSSTheme.magenta
         )
@@ -3561,18 +3561,18 @@ final class SystemDiagnosticViewController: UIViewController
             let hasInternet = await DiagnosticNetworkProbe.hasActiveInternetConnection()
             if !hasInternet {
                 self.networkPillView.isHidden = false
-                self.networkBadgeLabel.text = "✈️ Mạng hiện tại: Mất mạng / Chế độ máy bay"
+                self.networkBadgeLabel.text = "✈️ 当前网络：无网络 / 飞行模式"
                 self.networkPillView.backgroundColor = DiagnosticCSSTheme.red.withAlphaComponent(0.32)
                 return
             }
             let hasWifi = minimuxer.network.isWifiSatisfied
             if hasWifi {
                 self.networkPillView.isHidden = false
-                self.networkBadgeLabel.text = "🛜 Mạng hiện tại: Wi-Fi (Kiểm tra trực tiếp không cần tắt 4G)"
+                self.networkBadgeLabel.text = "🛜 当前网络：Wi-Fi（可直接检查，无需关闭 4G）"
                 self.networkPillView.backgroundColor = DiagnosticCSSTheme.green.withAlphaComponent(0.28)
             } else {
                 self.networkPillView.isHidden = false
-                self.networkBadgeLabel.text = "📶 Mạng hiện tại: Dữ liệu di động (4G/5G)"
+                self.networkBadgeLabel.text = "📶 当前网络：移动数据（4G/5G）"
                 self.networkPillView.backgroundColor = UIColor.white.withAlphaComponent(0.18)
             }
         }
@@ -3589,7 +3589,7 @@ final class SystemDiagnosticViewController: UIViewController
         case .idle:
             card.spinner.stopAnimating()
             card.symbolImageView.isHidden = false
-            card.pillLabel.text = "Chờ khám"
+            card.pillLabel.text = "等待检查"
             card.pillLabel.textColor = card.accentColor
             card.pillView.backgroundColor = card.accentColor.withAlphaComponent(0.14)
             card.pillView.layer.borderColor = card.accentColor.withAlphaComponent(0.28).resolvedColor(with: traitCollection).cgColor
@@ -3598,13 +3598,13 @@ final class SystemDiagnosticViewController: UIViewController
             card.statusBox.layer.borderColor = DiagnosticCSSTheme.innerBorder.resolvedColor(with: traitCollection).cgColor
             card.statusIconView.image = UIImage(systemName: "clock.badge.questionmark", withConfiguration: stCfg)
             card.statusIconView.tintColor = card.accentColor
-            card.statusLabel.text = "Bấm nút Khám bệnh phía trên để bắt đầu kiểm tra..."
+            card.statusLabel.text = "点击上方检查按钮开始检查..."
             card.statusLabel.textColor = DiagnosticCSSTheme.subText
 
         case .running(let msg):
             card.symbolImageView.isHidden = true
             card.spinner.startAnimating()
-            card.pillLabel.text = "Đang khám..."
+            card.pillLabel.text = "正在检查..."
             card.pillLabel.textColor = DiagnosticCSSTheme.blue
             card.pillView.backgroundColor = DiagnosticCSSTheme.blue.withAlphaComponent(0.15)
             card.pillView.layer.borderColor = DiagnosticCSSTheme.blue.withAlphaComponent(0.35).resolvedColor(with: traitCollection).cgColor
@@ -3619,7 +3619,7 @@ final class SystemDiagnosticViewController: UIViewController
         case .success(let msg):
             card.spinner.stopAnimating()
             card.symbolImageView.isHidden = false
-            card.pillLabel.text = "Tốt • Ổn định"
+            card.pillLabel.text = "良好 • 稳定"
             card.pillLabel.textColor = DiagnosticCSSTheme.green
             card.pillView.backgroundColor = DiagnosticCSSTheme.green.withAlphaComponent(0.16)
             card.pillView.layer.borderColor = DiagnosticCSSTheme.green.withAlphaComponent(0.35).resolvedColor(with: traitCollection).cgColor
@@ -3634,7 +3634,7 @@ final class SystemDiagnosticViewController: UIViewController
         case .warning(let msg):
             card.spinner.stopAnimating()
             card.symbolImageView.isHidden = false
-            card.pillLabel.text = "Cần chú ý"
+            card.pillLabel.text = "需要注意"
             card.pillLabel.textColor = DiagnosticCSSTheme.orange
             card.pillView.backgroundColor = DiagnosticCSSTheme.orange.withAlphaComponent(0.16)
             card.pillView.layer.borderColor = DiagnosticCSSTheme.orange.withAlphaComponent(0.38).resolvedColor(with: traitCollection).cgColor
@@ -3649,7 +3649,7 @@ final class SystemDiagnosticViewController: UIViewController
         case .failure(let msg):
             card.spinner.stopAnimating()
             card.symbolImageView.isHidden = false
-            card.pillLabel.text = "Phát hiện lỗi"
+            card.pillLabel.text = "发现问题"
             card.pillLabel.textColor = DiagnosticCSSTheme.red
             card.pillView.backgroundColor = DiagnosticCSSTheme.red.withAlphaComponent(0.16)
             card.pillView.layer.borderColor = DiagnosticCSSTheme.red.withAlphaComponent(0.38).resolvedColor(with: traitCollection).cgColor
@@ -3720,7 +3720,7 @@ final class SystemDiagnosticViewController: UIViewController
         isRunningDiagnostic = true
         startButton.isEnabled = false
         startButton.alpha = 0.75
-        startButton.setTitle("⏳ BÁC SĨ ĐANG KHÁM & DÒ MÁY CHỦ...", for: .normal)
+        startButton.setTitle("⏳ 医生正在检查并探测服务器...", for: .normal)
 
         resetAllStepsToIdle()
         updateNetworkBadge()
@@ -3733,7 +3733,7 @@ final class SystemDiagnosticViewController: UIViewController
                     self?.updateStep(stepIdx, state: state)
                 },
                 onStep5CountUpdate: { [weak self] appCount in
-                    self?.stepCards[4].titleLabel.text = "5. App đang cài (\(appCount) ứng dụng)"
+                    self?.stepCards[4].titleLabel.text = "5. 已安装应用（\(appCount) 个应用）"
                 }
             )
 
@@ -3746,7 +3746,7 @@ final class SystemDiagnosticViewController: UIViewController
             self.isRunningDiagnostic = false
             self.startButton.isEnabled = true
             self.startButton.alpha = 1.0
-            self.startButton.setTitle("🩺 NHẤP VÀO ĐÂY ĐỂ KHÁM BỆNH", for: .normal)
+            self.startButton.setTitle("🩺 点击此处开始检查", for: .normal)
             self.updateNetworkBadge()
         }
     }

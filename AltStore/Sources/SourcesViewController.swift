@@ -726,7 +726,7 @@ private struct OverviewYouTubeVerticalPlayerWebView: UIViewRepresentable {
             <div class="video-container">
                 <iframe
                     src="\(embedURL)"
-                    title="YouTube video player"
+                    title="YouTube 视频播放器"
                     referrerpolicy="strict-origin-when-cross-origin"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowfullscreen>
@@ -2687,7 +2687,7 @@ private final class GuideDownloadActionCardView: UIView {
                 }
 
                 let suggestedName = response.suggestedFilename
-                    ?? (self.downloadURL.lastPathComponent.isEmpty ? "Tep_Tai_Ve.bin" : self.downloadURL.lastPathComponent)
+                    ?? (self.downloadURL.lastPathComponent.isEmpty ? "下载文件.bin" : self.downloadURL.lastPathComponent)
                 let safeFileName = suggestedName.replacingOccurrences(of: "/", with: "_")
                 let destinationURL = FileManager.default.temporaryDirectory.appendingPathComponent(safeFileName)
 
