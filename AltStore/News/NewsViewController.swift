@@ -950,11 +950,11 @@ fileprivate final class GuideImageCacheManager: @unchecked Sendable {
                 // repo can be made private or raw can 404, so try public
                 // CDNs and finally the authenticated GitHub contents API
                 // (token only for the known storage owner, only to GitHub).
-                struct Candidate { let url: URL; let useToken: Bool; let acceptRaw: Bool }
+                struct Candidate { let url: URL; let useToken: Bool; let acceptRaw: Bool; let decodeBase64JSON: Bool }
                 var candidates: [Candidate] = []
-                func addCandidate(_ u: URL?, useToken: Bool = false, acceptRaw: Bool = false) {
-                    guard let u = u, !candidates.contains(where: { $0.url == u && $0.useToken == useToken }) else { return }
-                    candidates.append(Candidate(url: u, useToken: useToken, acceptRaw: acceptRaw))
+                func addCandidate(_ u: URL?, useToken: Bool = false, acceptRaw: Bool = false, decodeBase64JSON: Bool = false) {
+                    guard let u = u, !candidates.contains(where: { $0.url == u && $0.useToken == useToken && $0.acceptRaw == acceptRaw && $0.decodeBase64JSON == decodeBase64JSON }) else { return }
+                    candidates.append(Candidate(url: u, useToken: useToken, acceptRaw: acceptRaw, decodeBase64JSON: decodeBase64JSON))
                 }
                 let raw = urlString.trimmingCharacters(in: .whitespacesAndNewlines)
                 var normalized = raw
@@ -970,11 +970,18 @@ fileprivate final class GuideImageCacheManager: @unchecked Sendable {
                     if parts.count >= 4 {
                         let owner = parts[0], repo = parts[1], branch = parts[2]
                         let filePath = parts[3...].joined(separator: "/")
-                        addCandidate(URL(string: "https://cdn.jsdelivr.net/gh/\(owner)/\(repo)@\(branch)/\(filePath)"))
-                        addCandidate(URL(string: "https://cdn.statically.io/gh/\(owner)/\(repo)/\(branch)/\(filePath)"))
+                        let knownOwner = owner == ChatBackendConfig.storageOwner
+                        if knownOwner {
+                            // Media shard may be private: raw URL with the
+                            // app's existing sync token, then contents API.
+                            addCandidate(URL(string: normalized), useToken: true)
+                        }
                         var api = URLComponents(string: "https://api.github.com/repos/\(owner)/\(repo)/contents/\(filePath)")
                         api?.queryItems = [URLQueryItem(name: "ref", value: branch)]
-                        addCandidate(api?.url, useToken: owner == ChatBackendConfig.storageOwner, acceptRaw: true)
+                        addCandidate(api?.url, useToken: knownOwner, acceptRaw: true)
+                        addCandidate(api?.url, useToken: knownOwner, decodeBase64JSON: true)
+                        addCandidate(URL(string: "https://cdn.jsdelivr.net/gh/\(owner)/\(repo)@\(branch)/\(filePath)"))
+                        addCandidate(URL(string: "https://cdn.statically.io/gh/\(owner)/\(repo)/\(branch)/\(filePath)"))
                     }
                 }
                 if let encoded = raw.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) {
@@ -983,10 +990,10 @@ fileprivate final class GuideImageCacheManager: @unchecked Sendable {
                 for (index, candidate) in candidates.enumerated() {
                     var req = URLRequest(url: candidate.url)
                     req.timeoutInterval = 25
-                    req.cachePolicy = index == 0 ? .returnCacheDataElseLoad : .reloadIgnoringLocalCacheData
+                    req.cachePolicy = .reloadIgnoringLocalCacheData
                     req.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15", forHTTPHeaderField: "User-Agent")
                     if candidate.acceptRaw {
-                        req.setValue("application/vnd.github.raw+json", forHTTPHeaderField: "Accept")
+                        req.setValue("application/vnd.github.raw", forHTTPHeaderField: "Accept")
                         req.setValue("2022-11-28", forHTTPHeaderField: "X-GitHub-Api-Version")
                     }
                     if candidate.useToken {
@@ -994,10 +1001,18 @@ fileprivate final class GuideImageCacheManager: @unchecked Sendable {
                               !token.isEmpty else { continue }
                         req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
                     }
-                    guard let (data, response) = try? await self.session.data(for: req),
-                          !data.isEmpty else { continue }
+                    guard let (fetched, response) = try? await self.session.data(for: req),
+                          !fetched.isEmpty else { continue }
                     if let httpResponse = response as? HTTPURLResponse,
                        !(200...299).contains(httpResponse.statusCode) { continue }
+                    var data = fetched
+                    if candidate.decodeBase64JSON {
+                        guard let obj = try? JSONSerialization.jsonObject(with: fetched) as? [String: Any],
+                              let b64 = obj["content"] as? String,
+                              let decoded = Data(base64Encoded: b64, options: [.ignoreUnknownCharacters]),
+                              !decoded.isEmpty else { continue }
+                        data = decoded
+                    }
                     let options: [CFString: Any] = [kCGImageSourceShouldCache: false]
                     guard let source = CGImageSourceCreateWithData(data as CFData, options as CFDictionary),
                           CGImageSourceGetCount(source) > 0 else {
@@ -4668,6 +4683,7 @@ struct IPhone14VerticalVideoFrameView: SwiftUI.View {
     let videoID: String
     var videoURLString: String = ""
     @State private var posterImage: UIImage? = nil
+    @State private var isPlayerActive: Bool = false
 
     private let iPhone14CornerRadius: CGFloat = CSSTheme.mediaFrameCornerRadius
 
@@ -4687,7 +4703,15 @@ struct IPhone14VerticalVideoFrameView: SwiftUI.View {
         ZStack {
             SwiftUI.Color.black
 
-            posterPreviewLayer
+            if isPlayerActive {
+                YouTubeVerticalPlayerWebView(
+                    videoID: videoID,
+                    isVisibleOnScreen: true,
+                    autoplay: true
+                )
+            } else {
+                posterPreviewLayer
+            }
         }
         .aspectRatio(9.0 / 19.5, contentMode: .fit)
         .frame(maxWidth: .infinity)
@@ -4717,13 +4741,8 @@ struct IPhone14VerticalVideoFrameView: SwiftUI.View {
 
     private var posterPreviewLayer: some SwiftUI.View {
         SwiftUI.Button {
-            // Embedded Shorts player renders black in this guest app;
-            // open YouTube (app if installed, otherwise Safari).
-            let target = videoURLString.isEmpty
-                ? "https://www.youtube.com/shorts/\(videoID)"
-                : videoURLString
-            if let url = URL(string: target) {
-                UIApplication.shared.open(url)
+            withAnimation(.easeInOut(duration: 0.2)) {
+                isPlayerActive = true
             }
         } label: {
             ZStack {
@@ -4780,7 +4799,7 @@ struct IPhone14VerticalVideoFrameView: SwiftUI.View {
                     HStack(spacing: 6) {
                         SwiftUI.Image(systemName: "hand.tap.fill")
                             .font(.system(size: 13, weight: .bold))
-                        SwiftUI.Text("在 YouTube 播放")
+                        SwiftUI.Text("点按播放")
                             .font(.system(size: 13.5, weight: .bold))
                     }
                     .foregroundColor(.white)
@@ -4838,54 +4857,14 @@ struct YouTubeVerticalPlayerWebView: UIViewRepresentable {
         guard context.coordinator.loadedVideoID != videoID else { return }
         context.coordinator.loadedVideoID = videoID
 
-        let originDomain = "https://sidestore.io"
         let autoParam = autoplay ? "1" : "0"
-        let embedURL = "https://www.youtube-nocookie.com/embed/\(videoID)?playsinline=1&autoplay=\(autoParam)&rel=0&modestbranding=1&fs=1&enablejsapi=1&origin=\(originDomain)"
+        let embedURL = "https://www.youtube.com/embed/\(videoID)?playsinline=1&autoplay=\(autoParam)&rel=0&modestbranding=1&fs=1"
 
-        let embedHTML = """
-        <!DOCTYPE html>
-        <html>
-        <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-        <meta name="referrer" content="strict-origin-when-cross-origin">
-        <style>
-            * { margin: 0; padding: 0; box-sizing: border-box; }
-            html, body {
-                width: 100%;
-                height: 100%;
-                background-color: #000000;
-                overflow: hidden;
-            }
-            .video-container {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                background-color: #000000;
-            }
-            iframe {
-                width: 100%;
-                height: 100%;
-                border: 0;
-            }
-        </style>
-        </head>
-        <body>
-            <div class="video-container">
-                <iframe
-                    src="\(embedURL)"
-                    title="YouTube video player"
-                    referrerpolicy="strict-origin-when-cross-origin"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowfullscreen>
-                </iframe>
-            </div>
-        </body>
-        </html>
-        """
-
-        uiView.loadHTMLString(embedHTML, baseURL: URL(string: originDomain))
+        if let url = URL(string: embedURL) {
+            var req = URLRequest(url: url)
+            req.setValue("https://www.youtube.com/", forHTTPHeaderField: "Referer")
+            uiView.load(req)
+        }
     }
 
     static func dismantleUIView(_ uiView: WKWebView, coordinator: Coordinator) {

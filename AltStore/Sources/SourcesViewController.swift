@@ -573,14 +573,8 @@ private struct OverviewIPhone14VerticalVideoFrameView: SwiftUI.View {
 
     private var posterPreviewLayer: some SwiftUI.View {
         SwiftUI.Button {
-            // YouTube Shorts embed renders black in WKWebView; open externally instead.
-            if case .youtube(let videoID) = source,
-               let url = URL(string: "https://www.youtube.com/shorts/\(videoID)") {
-                UIApplication.shared.open(url)
-            } else {
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    isPlayerActive = true
-                }
+            withAnimation(.easeInOut(duration: 0.2)) {
+                isPlayerActive = true
             }
         } label: {
             ZStack {
@@ -637,7 +631,7 @@ private struct OverviewIPhone14VerticalVideoFrameView: SwiftUI.View {
                     HStack(spacing: 6) {
                         SwiftUI.Image(systemName: "hand.tap.fill")
                             .font(.system(size: 13, weight: .bold))
-                        SwiftUI.Text("在 YouTube 播放")
+                        SwiftUI.Text("点按播放")
                             .font(.system(size: 13.5, weight: .bold))
                     }
                     .foregroundColor(.white)
@@ -695,54 +689,14 @@ private struct OverviewYouTubeVerticalPlayerWebView: UIViewRepresentable {
         guard context.coordinator.loadedVideoID != videoID else { return }
         context.coordinator.loadedVideoID = videoID
 
-        let originDomain = "https://sidestore.io"
         let autoParam = autoplay ? "1" : "0"
-        let embedURL = "https://www.youtube-nocookie.com/embed/\(videoID)?playsinline=1&autoplay=\(autoParam)&rel=0&modestbranding=1&fs=1&enablejsapi=1&origin=\(originDomain)"
+        let embedURL = "https://www.youtube.com/embed/\(videoID)?playsinline=1&autoplay=\(autoParam)&rel=0&modestbranding=1&fs=1"
 
-        let embedHTML = """
-        <!DOCTYPE html>
-        <html>
-        <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-        <meta name="referrer" content="strict-origin-when-cross-origin">
-        <style>
-            * { margin: 0; padding: 0; box-sizing: border-box; }
-            html, body {
-                width: 100%;
-                height: 100%;
-                background-color: #000000;
-                overflow: hidden;
-            }
-            .video-container {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                background-color: #000000;
-            }
-            iframe {
-                width: 100%;
-                height: 100%;
-                border: 0;
-            }
-        </style>
-        </head>
-        <body>
-            <div class="video-container">
-                <iframe
-                    src="\(embedURL)"
-                    title="YouTube 视频播放器"
-                    referrerpolicy="strict-origin-when-cross-origin"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowfullscreen>
-                </iframe>
-            </div>
-        </body>
-        </html>
-        """
-
-        uiView.loadHTMLString(embedHTML, baseURL: URL(string: originDomain))
+        if let url = URL(string: embedURL) {
+            var req = URLRequest(url: url)
+            req.setValue("https://www.youtube.com/", forHTTPHeaderField: "Referer")
+            uiView.load(req)
+        }
     }
 
     static func dismantleUIView(_ uiView: WKWebView, coordinator: Coordinator) {
