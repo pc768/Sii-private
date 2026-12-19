@@ -3477,12 +3477,116 @@ struct GitHubQAForumView: SwiftUI.View {
     }
 }
 
+
+fileprivate actor ChatTranslateService {
+    static let shared = ChatTranslateService()
+    private var cache: [String: String] = [:]
+    private var inflight: [String: Task<String?, Never>] = [:]
+    private let defaultsKey = "ChatTranslateCacheV1"
+    private var loaded = false
+
+    private func loadCache() {
+        guard !loaded else { return }
+        loaded = true
+        if let dict = UserDefaults.standard.dictionary(forKey: defaultsKey) as? [String: String] {
+            cache = dict
+        }
+    }
+
+    private func saveCache() {
+        var dict = cache
+        if dict.count > 600 {
+            dict = Dictionary(uniqueKeysWithValues: Array(dict.suffix(600)))
+            cache = dict
+        }
+        UserDefaults.standard.set(dict, forKey: defaultsKey)
+    }
+
+    static func needsTranslation(_ text: String) -> Bool {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard t.count >= 2 else { return false }
+        if t.hasPrefix("http://") || t.hasPrefix("https://") { return false }
+        let han = t.unicodeScalars.filter { (0x4E00...0x9FFF).contains(Int($0.value)) }.count
+        if han > 0 && han * 3 >= t.count { return false }
+        let viMarks = CharacterSet(charactersIn: "ăâđêôơưĂÂĐÊÔƠƯàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ")
+        if t.unicodeScalars.contains(where: { viMarks.contains($0) }) { return true }
+        let lower = " " + t.lowercased() + " "
+        let words = [" mình ", " bạn ", " không ", " được ", " trong ", " này ", " còn ", " cách ", " cài ", " dùng ", " bản ", " mới ", " rồi ", " xin ", " cảm ", " ơn ", " thử ", " xem ", " nếu ", " hãy ", " cho ", " với ", " của ", " là ", " có ", " khi ", " đang ", " hoặc ", " vấn ", " đề "]
+        return words.filter { lower.contains($0) }.count >= 2
+    }
+
+    func translate(_ text: String) async -> String? {
+        loadCache()
+        if let hit = cache[text] { return hit }
+        if let task = inflight[text] { return await task.value }
+        let task = Task<String?, Never> { await Self.fetch(text) }
+        inflight[text] = task
+        let result = await task.value
+        inflight[text] = nil
+        if let result, !result.isEmpty, result != text {
+            cache[text] = result
+            saveCache()
+            return result
+        }
+        return nil
+    }
+
+    private static func fetch(_ text: String) async -> String? {
+        if let g = await fetchGoogle(text) { return g }
+        return await fetchMyMemory(text)
+    }
+
+    private static func fetchGoogle(_ text: String) async -> String? {
+        var comps = URLComponents(string: "https://translate.googleapis.com/translate_a/single")
+        comps?.queryItems = [
+            URLQueryItem(name: "client", value: "gtx"),
+            URLQueryItem(name: "sl", value: "vi"),
+            URLQueryItem(name: "tl", value: "zh-CN"),
+            URLQueryItem(name: "dt", value: "t"),
+            URLQueryItem(name: "q", value: text)
+        ]
+        guard let url = comps?.url else { return nil }
+        var req = URLRequest(url: url, timeoutInterval: 12)
+        req.setValue("Mozilla/5.0", forHTTPHeaderField: "User-Agent")
+        guard let (data, resp) = try? await URLSession.shared.data(for: req),
+              (resp as? HTTPURLResponse)?.statusCode == 200,
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [Any],
+              let parts = obj.first as? [Any] else { return nil }
+        var out = ""
+        for part in parts {
+            if let arr = part as? [Any], let seg = arr.first as? String { out += seg }
+        }
+        let trimmed = out.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
+    private static func fetchMyMemory(_ text: String) async -> String? {
+        var comps = URLComponents(string: "https://api.mymemory.translated.net/get")
+        comps?.queryItems = [
+            URLQueryItem(name: "q", value: text),
+            URLQueryItem(name: "langpair", value: "vi|zh-CN")
+        ]
+        guard let url = comps?.url else { return nil }
+        var req = URLRequest(url: url, timeoutInterval: 12)
+        req.setValue("Mozilla/5.0", forHTTPHeaderField: "User-Agent")
+        guard let (data, resp) = try? await URLSession.shared.data(for: req),
+              (resp as? HTTPURLResponse)?.statusCode == 200,
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let rd = obj["responseData"] as? [String: Any],
+              let translated = rd["translatedText"] as? String else { return nil }
+        let trimmed = translated.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
+}
+
 fileprivate struct LiveChatBubbleRow: SwiftUI.View {
     let msg: LiveChatMessage
     let isMe: Bool
     let onReply: () -> Void
     let onDelete: () -> Void
     let onTapImage: (String) -> Void
+    @State private var translatedText: String? = nil
+    @State private var translatedReply: String? = nil
 
     private static let formatter: DateFormatter = {
         let f = DateFormatter()
@@ -3601,7 +3705,7 @@ fileprivate struct LiveChatBubbleRow: SwiftUI.View {
                                     SwiftUI.Text(cleanReplyName)
                                         .font(.system(size: 11, weight: .heavy))
                                         .foregroundColor(isMe ? .white : CSSTheme.secondary)
-                                    SwiftUI.Text(rText)
+                                    SwiftUI.Text(translatedReply ?? rText)
                                         .font(.system(size: 11.5, weight: .medium))
                                         .foregroundColor(isMe ? .white.opacity(0.86) : CSSTheme.subText)
                                         .lineLimit(2)
@@ -3614,7 +3718,7 @@ fileprivate struct LiveChatBubbleRow: SwiftUI.View {
                         }
 
                         if hasText {
-                            SwiftUI.Text(msg.text)
+                            SwiftUI.Text(translatedText ?? msg.text)
                                 .font(.system(size: 15, weight: .regular))
                                 .lineSpacing(2.5)
                                 .foregroundColor(isMe ? .white : CSSTheme.darkText)
@@ -3662,6 +3766,17 @@ fileprivate struct LiveChatBubbleRow: SwiftUI.View {
             if !isMe {
                 Spacer(minLength: 14)
             }
+        }
+        .task(id: msg.id) { await loadTranslation() }
+    }
+
+    private func loadTranslation() async {
+        guard !isMe else { return }
+        if hasText, ChatTranslateService.needsTranslation(msg.text) {
+            translatedText = await ChatTranslateService.shared.translate(msg.text)
+        }
+        if let rText = msg.replyToText, ChatTranslateService.needsTranslation(rText) {
+            translatedReply = await ChatTranslateService.shared.translate(rText)
         }
     }
 
