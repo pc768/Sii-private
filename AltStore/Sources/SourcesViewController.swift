@@ -651,63 +651,209 @@ private struct OverviewIPhone14VerticalVideoFrameView: SwiftUI.View {
     }
 }
 
-private struct OverviewYouTubeVerticalPlayerWebView: UIViewRepresentable {
-    let videoID: String
-    let isVisibleOnScreen: Bool
-    var autoplay: Bool = true
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator()
+// MARK: - 内嵌播放（视频禁嵌入 152-4 修复：直链原生播，观看页兜底，不外跳）
+private enum OverviewInlineYTStreamResolver {
+    static func resolve(videoID: String) async -> URL? {
+        let clients: [(name: String, version: String, ua: String, extra: [String: Any])] = [
+            ("IOS", "19.09.3", "com.google.ios.youtube/19.09.3 (iPhone16,2; U; CPU iOS 17_4 like Mac OS X;)",
+             ["deviceModel": "iPhone16,2", "osName": "iPhone", "osVersion": "17.4.1.21E236"]),
+            ("ANDROID_VR", "1.60.19", "com.google.android.apps.youtube.vr.oculus/1.60.19 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip",
+             ["deviceMake": "Oculus", "deviceModel": "Quest 3", "androidSdkVersion": 32, "osName": "Android", "osVersion": "12L"]),
+            ("ANDROID", "19.09.37", "com.google.android.youtube/19.09.37 (Linux; U; Android 11) gzip",
+             ["androidSdkVersion": 30, "osName": "Android", "osVersion": "11"]),
+            ("TVHTML5_SIMPLY_EMBEDDED_PLAYER", "2.0", "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/538.1 (KHTML, like Gecko) Version/6.0 TV Safari/538.1",
+             [:])
+        ]
+        var hlsCandidates: [URL] = []
+        var progressiveCandidates: [(height: Int, url: URL)] = []
+        for client in clients {
+            var clientDict: [String: Any] = [
+                "clientName": client.name,
+                "clientVersion": client.version,
+                "hl": "en",
+                "gl": "US"
+            ]
+            for (k, v) in client.extra { clientDict[k] = v }
+            let body: [String: Any] = [
+                "context": ["client": clientDict],
+                "videoId": videoID,
+                "racyCheckOk": true,
+                "contentCheckOk": true,
+                "playbackContext": ["contentPlaybackContext": ["html5Preference": "HTML5_PREF_WANTS"]]
+            ]
+            guard let endpoint = URL(string: "https://www.youtube.com/youtubei/v1/player?key=AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8"),
+                  let payload = try? JSONSerialization.data(withJSONObject: body) else { continue }
+            var req = URLRequest(url: endpoint, timeoutInterval: 12)
+            req.httpMethod = "POST"
+            req.httpBody = payload
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.setValue(client.ua, forHTTPHeaderField: "User-Agent")
+            req.setValue("https://www.youtube.com", forHTTPHeaderField: "Origin")
+            req.setValue("https://www.youtube.com/", forHTTPHeaderField: "Referer")
+            guard let (data, response) = try? await URLSession.shared.data(for: req),
+                  (response as? HTTPURLResponse)?.statusCode == 200,
+                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let streaming = json["streamingData"] as? [String: Any] else { continue }
+            if let hls = streaming["hlsManifestUrl"] as? String, let url = URL(string: hls) {
+                hlsCandidates.append(url)
+            }
+            if let formats = streaming["formats"] as? [[String: Any]] {
+                for format in formats {
+                    guard let urlString = format["url"] as? String,
+                          let url = URL(string: urlString),
+                          let mime = format["mimeType"] as? String,
+                          mime.contains("video/mp4"),
+                          format["audioQuality"] != nil else { continue }
+                    let height = (format["height"] as? NSNumber)?.intValue ?? 0
+                    progressiveCandidates.append((height, url))
+                }
+            }
+            if !hlsCandidates.isEmpty || !progressiveCandidates.isEmpty {
+                // 已拿到候选先校验，避免多余请求
+                if let ok = await firstValid(hls: hlsCandidates, progressive: progressiveCandidates) {
+                    return ok
+                }
+                hlsCandidates.removeAll()
+                progressiveCandidates.removeAll()
+            }
+        }
+        return await firstValid(hls: hlsCandidates, progressive: progressiveCandidates)
     }
+
+    private static func firstValid(hls: [URL], progressive: [(height: Int, url: URL)]) async -> URL? {
+        for url in hls {
+            if await validateHLS(url, depth: 0) { return url }
+        }
+        for candidate in progressive.sorted(by: { $0.height > $1.height }) {
+            if await validateRange(candidate.url) { return candidate.url }
+        }
+        return nil
+    }
+
+    private static func validateRange(_ url: URL) async -> Bool {
+        var req = URLRequest(url: url, timeoutInterval: 10)
+        req.setValue("bytes=0-1023", forHTTPHeaderField: "Range")
+        req.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15", forHTTPHeaderField: "User-Agent")
+        guard let (_, response) = try? await URLSession.shared.data(for: req),
+              let http = response as? HTTPURLResponse else { return false }
+        return http.statusCode == 200 || http.statusCode == 206
+    }
+
+    private static func validateHLS(_ url: URL, depth: Int) async -> Bool {
+        var req = URLRequest(url: url, timeoutInterval: 10)
+        req.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15", forHTTPHeaderField: "User-Agent")
+        guard let (data, response) = try? await URLSession.shared.data(for: req),
+              (response as? HTTPURLResponse)?.statusCode == 200,
+              let text = String(data: data, encoding: .utf8),
+              text.contains("#EXTM3U") else { return false }
+        let lines = text.components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty && !$0.hasPrefix("#") }
+        guard let first = lines.first,
+              let next = URL(string: first, relativeTo: url)?.absoluteURL else { return false }
+        if depth < 2 && (first.contains(".m3u8") || text.contains("#EXT-X-STREAM-INF")) {
+            return await validateHLS(next, depth: depth + 1)
+        }
+        return await validateRange(next)
+    }
+}
+
+private struct OverviewInlineYTWatchPageWebView: UIViewRepresentable {
+    let videoID: String
+    
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.processPool = OverviewWebKitWarmupPool.shared.processPool
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
-        config.suppressesIncrementalRendering = false
-
         let webView = WKWebView(frame: .zero, configuration: config)
+        webView.navigationDelegate = context.coordinator
         webView.scrollView.isScrollEnabled = false
         webView.scrollView.bounces = false
         webView.isOpaque = true
         webView.backgroundColor = .black
         webView.scrollView.backgroundColor = .black
         webView.customUserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
+        if let url = URL(string: "https://m.youtube.com/watch?v=\(videoID)&playsinline=1") {
+            webView.load(URLRequest(url: url))
+        }
         return webView
     }
 
-    func updateUIView(_ uiView: WKWebView, context: Context) {
-        if !isVisibleOnScreen {
-            uiView.evaluateJavaScript(
-                "var iframe = document.querySelector('iframe'); if (iframe && iframe.contentWindow) { iframe.contentWindow.postMessage('{\"event\":\"command\",\"func\":\"pauseVideo\",\"args\":\"\"}', '*'); }",
-                completionHandler: nil
-            )
-            return
-        }
-
-        guard context.coordinator.loadedVideoID != videoID else { return }
-        context.coordinator.loadedVideoID = videoID
-
-        let autoParam = autoplay ? "1" : "0"
-        let embedURL = "https://www.youtube.com/embed/\(videoID)?playsinline=1&autoplay=\(autoParam)&rel=0&modestbranding=1&fs=1"
-
-        if let url = URL(string: embedURL) {
-            var req = URLRequest(url: url)
-            req.setValue("https://www.youtube.com/", forHTTPHeaderField: "Referer")
-            uiView.load(req)
-        }
-    }
+    func updateUIView(_ uiView: WKWebView, context: Context) {}
 
     static func dismantleUIView(_ uiView: WKWebView, coordinator: Coordinator) {
         uiView.stopLoading()
-        if #available(iOS 15.0, tvOS 15.0, *) {
-            uiView.pauseAllMediaPlayback()
-        }
+        if #available(iOS 15.0, *) { uiView.pauseAllMediaPlayback() }
     }
 
-    final class Coordinator {
-        var loadedVideoID: String?
+    final class Coordinator: NSObject, WKNavigationDelegate {
+        func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                     decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+            // 全部留在内嵌页，不跳 YouTube App / Safari
+            if let scheme = navigationAction.request.url?.scheme?.lowercased(),
+               scheme != "http" && scheme != "https" && scheme != "about" && scheme != "data" && scheme != "blob" {
+                decisionHandler(.cancel)
+                return
+            }
+            decisionHandler(.allow)
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            let js = """
+            (function(){
+              var css=document.createElement('style');
+              css.innerHTML='ytm-mobile-topbar-renderer,header,#header,ytm-pivot-bar-renderer,ytm-single-column-watch-next-results-renderer,#comments,ytm-item-section-renderer{display:none!important}body{background:#000!important;margin:0!important}#player,#player-container-id,ytm-player,.html5-video-player{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:9999!important;background:#000!important}video{width:100%!important;height:100%!important;object-fit:contain!important}';
+              document.head.appendChild(css);
+              function play(){var v=document.querySelector('video');if(v){v.setAttribute('playsinline','');v.play().catch(function(){});}}
+              play();setInterval(play,1500);
+            })();
+            """
+            webView.evaluateJavaScript(js, completionHandler: nil)
+        }
+    }
+}
+
+private struct OverviewYouTubeVerticalPlayerWebView: SwiftUI.View {
+    let videoID: String
+    let isVisibleOnScreen: Bool
+    var autoplay: Bool = true
+    @State private var streamURL: URL? = nil
+    @State private var useWatchFallback: Bool = false
+    @State private var nativePlayer: AVPlayer? = nil
+
+    var body: some SwiftUI.View {
+        ZStack {
+            SwiftUI.Color.black
+            if streamURL != nil, let nativePlayer {
+                OverviewDirectVideoPlayerView(videoURL: streamURL, isVisibleOnScreen: isVisibleOnScreen, autoplay: autoplay)
+            } else if useWatchFallback {
+                OverviewInlineYTWatchPageWebView(videoID: videoID)
+            } else {
+                VStack(spacing: 12) {
+                    ProgressView()
+                        .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                    SwiftUI.Text("正在加载视频…")
+                        .font(.system(size: 13.5, weight: .bold))
+                        .foregroundColor(.white)
+                }
+            }
+        }
+        .task(id: videoID) {
+            streamURL = nil
+            useWatchFallback = false
+            if let resolved = await OverviewInlineYTStreamResolver.resolve(videoID: videoID) {
+                streamURL = resolved
+                let player = AVPlayer(url: resolved)
+                nativePlayer = player
+                if autoplay && isVisibleOnScreen { player.play() }
+            } else {
+                useWatchFallback = true
+            }
+        }
     }
 }
 
