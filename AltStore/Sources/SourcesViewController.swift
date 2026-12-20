@@ -828,7 +828,7 @@ private struct OverviewYouTubeVerticalPlayerWebView: SwiftUI.View {
     var body: some SwiftUI.View {
         ZStack {
             SwiftUI.Color.black
-            if streamURL != nil, let nativePlayer {
+            if let streamURL, let nativePlayer {
                 OverviewDirectVideoPlayerView(videoURL: streamURL, isVisibleOnScreen: isVisibleOnScreen, autoplay: autoplay)
             } else if useWatchFallback {
                 OverviewInlineYTWatchPageWebView(videoID: videoID)
